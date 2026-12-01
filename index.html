@@ -7,55 +7,92 @@
   <meta name="theme-color" content="#000000" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <!-- Tailwind CSS & QR-Code Bibliotheken -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap');
+
     html, body {
       overflow-x: hidden;
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
+
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #000000;
       color: #ffffff;
       -webkit-tap-highlight-color: transparent;
     }
-    /* Ultra High-Contrast Karte & Stempel */
-    .ultra-card {
-      background: #050505;
+
+    /* High-Contrast Poster/Streetwear Karte mit weißem Rahmen & rotem Akzentboden */
+    .pass-card {
+      background: #0b0b0d;
       border: 2px solid #ffffff;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.95), 0 0 0 1px #dc2626;
+      box-shadow: 0 7px 0 0 #dc2626, 0 24px 42px rgba(0, 0, 0, 0.96);
     }
-    .stamp-active-ultra {
+
+    /* Aktives Stempelfeld */
+    .stamp-active-pass {
       background: #dc2626;
       border: 2px solid #ffffff;
-      box-shadow: 0 0 16px rgba(239, 68, 68, 0.75);
+      box-shadow: 0 0 18px rgba(220, 38, 38, 0.75);
     }
-    /* 3D Flip Animation & Auto-Height Sync ohne Lücken */
+
+    /* 3D Flip Animation & iOS/Safari-sicheres Verstecken der Rückseite/Vorderseite */
     .flip-perspective {
       perspective: 1200px;
+      -webkit-perspective: 1200px;
     }
+
     .flip-inner {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), height 0.3s ease;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), height 0.35s ease;
       transform-style: preserve-3d;
-      height: auto;
+      -webkit-transform-style: preserve-3d;
+      position: relative;
     }
+
     .flip-inner.is-flipped {
       transform: rotateY(180deg);
+      -webkit-transform: rotateY(180deg);
     }
+
     .flip-face {
       grid-area: 1 / 1;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       height: fit-content;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
     }
+
+    .flip-front {
+      transform: rotateY(0deg) translateZ(1px);
+      -webkit-transform: rotateY(0deg) translateZ(1px);
+    }
+
     .flip-back {
-      transform: rotateY(180deg);
+      transform: rotateY(180deg) translateZ(1px);
+      -webkit-transform: rotateY(180deg) translateZ(1px);
     }
+
+    /* Verhindert zuverlässig jedes Durchschimmern auf iOS/Safari */
+    .face-hidden {
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    .face-visible {
+      visibility: visible !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+
     #customerLargeQr img, #customerLargeQr canvas,
     #counterQrCode img, #counterQrCode canvas {
       display: block;
@@ -65,23 +102,26 @@
 </head>
 <body class="min-h-screen flex flex-col justify-between bg-black text-white selection:bg-red-600 selection:text-white">
 
+  <!-- Vollbild Konfetti & Piercing-Canvas für 5/5 Stempel Feier -->
+  <canvas id="celebrationCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-50 hidden" aria-hidden="true"></canvas>
+
   <!-- Top Header -->
   <header class="w-full max-w-md mx-auto px-4 pt-5 pb-3 flex items-center justify-between">
     <div class="flex items-center gap-3">
-      <div id="secretLogoTrigger" onclick="handleLogoTap()" class="w-10 h-10 rounded-xl bg-red-600 border-2 border-white flex items-center justify-center font-black text-sm tracking-tighter text-white shadow-lg cursor-pointer select-none active:scale-95 transition">
+      <div id="secretLogoTrigger" onclick="handleLogoTap()" class="w-10 h-10 rounded-xl bg-red-600 border-2 border-white flex items-center justify-center font-black text-sm tracking-tighter text-white shadow-lg cursor-pointer select-none active:scale-95 transition" title="Diablo Tattoo &amp; Piercing">
         DTP
       </div>
       <div>
         <div class="flex items-center gap-2">
-          <span class="text-xs font-black uppercase tracking-wider text-white">Piercing Pass</span>
-          <span id="cloudStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-zinc-950 text-white border border-white/40">
-            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Verbinde...
+          <span class="text-xs font-black uppercase tracking-wider text-white">PIERCING PASS</span>
+          <span id="cloudStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-zinc-900 text-zinc-300 border border-zinc-700">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> VERBINDE...
           </span>
         </div>
-        <p class="text-[11px] text-zinc-300 font-bold">Exklusiv für Piercings</p>
+        <p class="text-[11px] text-zinc-400 font-semibold mt-0.5">Digitale Piercing-Treuekarte</p>
       </div>
     </div>
-    <button onclick="openConsentModal()" class="w-10 h-10 rounded-xl bg-zinc-950 hover:bg-zinc-900 border-2 border-white flex items-center justify-center text-white transition active:scale-95 text-base shadow" title="Datenschutz & News-Einstellungen">
+    <button onclick="openConsentModal()" class="w-10 h-10 rounded-xl bg-zinc-900 hover:bg-zinc-800 border-2 border-white flex items-center justify-center text-white transition active:scale-95 text-base shadow" title="Datenschutz &amp; Studio-News Einstellungen">
       ⚙️
     </button>
   </header>
@@ -89,14 +129,14 @@
   <!-- Main Customer View -->
   <main id="customerView" class="w-full max-w-md mx-auto px-4 pb-8 flex-1 flex flex-col gap-4">
     
-    <!-- Live Studio News Banner (nur sichtbar wenn Nutzer zugestimmt hat) -->
-    <div id="newsBanner" class="hidden rounded-2xl bg-zinc-950 border-2 border-red-500 p-3.5 shadow-xl">
+    <!-- Live Studio News Banner (nur sichtbar bei aktivem Opt-In) -->
+    <div id="newsBanner" class="hidden rounded-2xl bg-zinc-950 border-2 border-red-600 p-3.5 shadow-xl">
       <div class="flex items-start gap-2.5">
         <span class="text-base leading-none mt-0.5">📢</span>
         <div class="flex-1">
           <div class="flex items-center justify-between">
             <span id="newsTag" class="text-[10px] font-black uppercase tracking-wider text-red-500">Studio-Info</span>
-            <span id="newsDate" class="text-[10px] text-zinc-300 font-bold"></span>
+            <span id="newsDate" class="text-[10px] text-zinc-400 font-bold"></span>
           </div>
           <p id="newsText" class="text-xs text-white font-semibold mt-1 leading-relaxed"></p>
         </div>
@@ -108,86 +148,110 @@
       <div id="cardFlipInner" class="flip-inner w-full">
         
         <!-- FRONT OF CARD -->
-        <div id="cardFront" class="flip-face w-full rounded-3xl ultra-card p-5 sm:p-6 flex flex-col justify-between">
-          <div>
-            <!-- Header Badge & Studio Title -->
-            <div>
-              <span class="inline-block px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest bg-red-600 text-white border border-white mb-3">
-                Exklusiv für Piercings
-              </span>
-              <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white leading-tight">
-                Diablo Tattoo &amp; Piercing Weimar
-              </h1>
-              <p class="text-xs text-zinc-300 font-bold mt-0.5">Digitale Piercing-Treuekarte</p>
-            </div>
-
-            <!-- Stamp Progress (5 Fields with Skull Icons) -->
-            <div class="mt-4 sm:mt-5">
-              <div class="flex items-center justify-between text-xs mb-2">
-                <span class="text-zinc-200 font-black uppercase tracking-wider text-[11px]">Dein Stempelstand</span>
-                <span id="stampCounterText" class="font-black text-white bg-red-600 px-2.5 py-0.5 rounded-md border border-white">0 / 5 Stempel</span>
-              </div>
-
-              <div id="stampsGrid" class="grid grid-cols-5 gap-2">
-                <!-- 5 Stamps rendered by JS -->
-              </div>
-            </div>
-
-            <!-- Reward Box (1 Gratis Piercing) -->
-            <div class="mt-4 rounded-2xl bg-black border-2 border-white/80 p-3.5">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-black uppercase tracking-wider text-zinc-300">Prämie bei 5 Stempeln</span>
-                <span id="rewardStatusBadge" class="text-[11px] font-extrabold text-white">Noch 5 Piercings</span>
-              </div>
-              <p class="text-base font-black text-white mt-0.5">
-                🎁 1 Gratis Piercing
-              </p>
-              <p class="text-[11px] text-zinc-300 mt-0.5 leading-snug font-semibold">
-                Gültig 1 Jahr ab Ausstellung.
-              </p>
-            </div>
+        <div id="cardFront" class="flip-face flip-front face-visible w-full rounded-3xl pass-card overflow-hidden flex flex-col justify-between">
+          <!-- Durchgehender signalroter Balken oben -->
+          <div class="w-full bg-red-600 py-2 px-4 text-center border-b border-red-500">
+            <span class="text-[11px] font-black uppercase tracking-widest text-white">
+              EXKLUSIV FÜR PIERCINGS · TREUEPASS
+            </span>
           </div>
 
-          <!-- Large Centered Customer QR Code & ID Footer -->
-          <div class="mt-4 sm:mt-5 pt-4 border-t-2 border-white/30 flex flex-col items-center text-center">
-            <div class="bg-white p-2.5 rounded-2xl shadow-xl border-2 border-white">
-              <div id="customerLargeQr" class="flex items-center justify-center"></div>
+          <!-- Karten-Inhalt Vorderseite -->
+          <div class="p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <!-- Studio-Titel & signalroter Untertitel -->
+              <div>
+                <h1 class="text-xl sm:text-2xl font-black uppercase tracking-tight text-white leading-tight">
+                  DIABLO TATTOO &amp; PIERCING WEIMAR
+                </h1>
+                <p class="text-xs font-black uppercase tracking-wider text-red-500 mt-1">
+                  DIGITALE PIERCING-TREUEKARTE
+                </p>
+              </div>
+
+              <!-- Fortschrittsanzeige & 5 Stempelfelder -->
+              <div class="mt-4 sm:mt-5">
+                <div class="flex items-center justify-between text-xs mb-2.5">
+                  <span class="text-white font-black uppercase tracking-wider text-[11px]">DEIN STEMPELSTAND</span>
+                  <span id="stampCounterText" class="font-black text-black bg-white px-2.5 py-0.5 rounded-full text-[11px] shadow">0 / 5 Stempel</span>
+                </div>
+
+                <div id="stampsGrid" class="grid grid-cols-5 gap-2">
+                  <!-- 5 Stempel werden dynamisch gerendert -->
+                </div>
+              </div>
+
+              <!-- Kontrastreiche weiße Prämien-Box -->
+              <div class="mt-4 rounded-2xl bg-white text-black border-2 border-red-600 p-3.5 shadow-lg">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md bg-black text-white text-[10px] font-black uppercase tracking-wider">
+                    PRÄMIE BEI 5 STEMPELN
+                  </span>
+                  <span id="rewardStatusBadge" class="text-[11px] font-black uppercase text-red-600">
+                    NOCH 5 PIERCINGS
+                  </span>
+                </div>
+                <p class="text-base sm:text-lg font-black uppercase text-black mt-1.5 tracking-tight">
+                  🎁 1 GRATIS PIERCING
+                </p>
+                <p class="text-[11px] text-zinc-700 mt-0.5 font-semibold">
+                  Gültig 1 Jahr ab Ausstellung.
+                </p>
+              </div>
             </div>
-            <span id="displayCardId" class="font-mono text-base font-black tracking-widest text-white mt-2.5 bg-black px-3.5 py-1 rounded-lg border-2 border-white">DTP-0000</span>
-            <span id="googleBonusStatus" class="text-[11px] text-zinc-200 font-bold mt-1.5">⭐ Google-Bewertung: +1 Extra-Stempel möglich</span>
+
+            <!-- Trennlinie & großer zentrierter QR-Code -->
+            <div class="mt-4 sm:mt-5 pt-4 border-t border-zinc-800 flex flex-col items-center text-center">
+              <div class="bg-white p-2.5 rounded-2xl shadow-xl border-2 border-red-600">
+                <div id="customerLargeQr" class="flex items-center justify-center"></div>
+              </div>
+              <span id="displayCardId" class="font-mono text-sm font-black tracking-widest text-white mt-3 bg-red-600 px-4 py-1 rounded-xl border border-white shadow">
+                DTP-0000
+              </span>
+              <span id="googleBonusStatus" class="text-[11px] text-zinc-200 font-semibold mt-2">
+                ⭐ Google-Bewertung: +1 Extra-Stempel möglich
+              </span>
+            </div>
           </div>
         </div>
 
-        <!-- BACK OF CARD -->
-        <div id="cardBack" class="flip-face flip-back w-full rounded-3xl ultra-card p-5 sm:p-6 flex flex-col justify-between">
-          <div class="space-y-3 sm:space-y-4">
-            <!-- Header -->
+        <!-- BACK OF CARD (Kompakt & komplett ohne Durchscheinen der Vorderseite) -->
+        <div id="cardBack" class="flip-face flip-back face-hidden w-full rounded-3xl pass-card overflow-hidden flex flex-col justify-between">
+          <!-- Durchgehender signalroter Balken oben -->
+          <div class="w-full bg-red-600 py-2 px-4 text-center border-b border-red-500">
+            <span class="text-[11px] font-black uppercase tracking-widest text-white">
+              STUDIO &amp; TEAM · WEIMAR
+            </span>
+          </div>
+
+          <div class="p-5 sm:p-6 space-y-3.5">
+            <!-- Standort-Header -->
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-black uppercase tracking-wider text-red-500">Studio &amp; Team</span>
+              <span class="text-xs font-black uppercase tracking-wider text-red-500">STUDIO &amp; TEAM</span>
               <span class="text-xs text-white font-bold text-right">Erfurter Str. 22, 99423 Weimar</span>
             </div>
 
-            <!-- Studio Info -->
-            <div class="space-y-1.5 text-xs text-white bg-black border-2 border-white/80 rounded-2xl p-3.5">
+            <!-- Kompakte Studio-Infobox -->
+            <div class="space-y-1.5 text-xs text-white bg-zinc-950 border border-zinc-800 rounded-2xl p-3.5">
               <div class="flex justify-between gap-2">
-                <span class="text-zinc-300 font-bold">Studio:</span>
+                <span class="text-zinc-400 font-bold">Studio:</span>
                 <span class="font-black text-white text-right">Diablo Tattoo &amp; Piercing Weimar</span>
               </div>
               <div class="flex justify-between gap-2">
-                <span class="text-zinc-300 font-bold">Service:</span>
-                <span class="text-white text-right font-semibold">Walk-In &amp; Termine n. Vereinbarung</span>
+                <span class="text-zinc-400 font-bold">Service:</span>
+                <span class="text-zinc-200 text-right font-semibold">Walk-In &amp; Termine n. Vereinbarung</span>
               </div>
               <div class="flex justify-between gap-2">
-                <span class="text-zinc-300 font-bold">Prämie:</span>
-                <span class="text-white text-right font-semibold">1 Gratis Piercing (nach 5 Stempeln)</span>
+                <span class="text-zinc-400 font-bold">Prämie:</span>
+                <span class="text-zinc-200 text-right font-semibold">1 Gratis Piercing (nach 5 Stempeln)</span>
               </div>
             </div>
 
-            <!-- Three Uniform Instagram Buttons with Original Colored Instagram Gradient Icons -->
+            <!-- 3 einheitliche Instagram-Buttons mit originalem Instagram-Gradient-Icon -->
             <div class="space-y-2">
-              <p class="text-[11px] font-black uppercase tracking-wider text-zinc-200">Folge unserem Team auf Instagram</p>
+              <p class="text-[11px] font-black uppercase tracking-wider text-zinc-300">Folge unserem Team auf Instagram</p>
 
-              <a href="https://www.instagram.com/diablotattooweimar" target="_blank" rel="noopener" class="flex items-center justify-start gap-3 w-full py-2.5 px-3.5 rounded-xl bg-black hover:bg-zinc-900 border-2 border-white text-xs font-black text-white transition active:scale-95">
+              <a href="https://www.instagram.com/diablotattooweimar" target="_blank" rel="noopener" class="flex items-center justify-start gap-3 w-full py-2.5 px-3.5 rounded-xl bg-zinc-950 hover:bg-zinc-900 border border-white/80 text-xs font-extrabold text-white transition active:scale-95">
                 <span class="w-5 h-5 rounded-lg bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 flex items-center justify-center shrink-0 shadow">
                   <svg class="w-3 h-3 text-white fill-current" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
@@ -196,7 +260,7 @@
                 <span class="truncate">Diablo Tattoo &amp; Piercing (@diablotattooweimar)</span>
               </a>
 
-              <a href="https://www.instagram.com/piercing_by_sven" target="_blank" rel="noopener" class="flex items-center justify-start gap-3 w-full py-2.5 px-3.5 rounded-xl bg-black hover:bg-zinc-900 border-2 border-white text-xs font-black text-white transition active:scale-95">
+              <a href="https://www.instagram.com/piercing_by_sven" target="_blank" rel="noopener" class="flex items-center justify-start gap-3 w-full py-2.5 px-3.5 rounded-xl bg-zinc-950 hover:bg-zinc-900 border border-white/80 text-xs font-extrabold text-white transition active:scale-95">
                 <span class="w-5 h-5 rounded-lg bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 flex items-center justify-center shrink-0 shadow">
                   <svg class="w-3 h-3 text-white fill-current" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
@@ -205,7 +269,7 @@
                 <span class="truncate">Sven Haufe (@piercing_by_sven)</span>
               </a>
 
-              <a href="https://www.instagram.com/derpiercingknecht" target="_blank" rel="noopener" class="flex items-center justify-start gap-3 w-full py-2.5 px-3.5 rounded-xl bg-black hover:bg-zinc-900 border-2 border-white text-xs font-black text-white transition active:scale-95">
+              <a href="https://www.instagram.com/derpiercingknecht" target="_blank" rel="noopener" class="flex items-center justify-start gap-3 w-full py-2.5 px-3.5 rounded-xl bg-zinc-950 hover:bg-zinc-900 border border-white/80 text-xs font-extrabold text-white transition active:scale-95">
                 <span class="w-5 h-5 rounded-lg bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 flex items-center justify-center shrink-0 shadow">
                   <svg class="w-3 h-3 text-white fill-current" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
@@ -220,46 +284,51 @@
       </div>
     </div>
 
-    <!-- Single Flip Button Below Card -->
-    <button id="flipCardBtn" onclick="flipCard()" class="w-full py-3.5 rounded-2xl bg-zinc-950 hover:bg-zinc-900 border-2 border-white text-xs font-black uppercase tracking-wider text-white transition active:scale-95 shadow-lg">
-      Karte wenden (QR-Code / Team) ↺
+    <!-- Weißer Wende-Button unter der Karte -->
+    <button id="flipCardBtn" onclick="flipCard()" class="w-full py-3.5 rounded-2xl bg-white hover:bg-zinc-200 border-2 border-white text-xs font-black uppercase tracking-wider text-black transition active:scale-95 shadow-lg mt-1">
+      KARTE WENDEN (QR-CODE / TEAM) ↺
     </button>
 
-    <!-- Prominent Google Review Button & Save App Button -->
+    <!-- Aktionsbuttons: Google Bewertung (einmalig automatisch) & Als App speichern -->
     <div class="flex flex-col gap-2.5">
-      <a href="https://www.google.com/search?q=Diablo+Tattoo+und+Piercing+Weimar+Bewertungen" target="_blank" rel="noopener" onclick="markGoogleClicked()" class="flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-2xl bg-red-600 hover:bg-red-500 border-2 border-white text-xs font-black uppercase tracking-wider text-white shadow-xl transition active:scale-95">
-        <span>⭐</span>
-        <span>Google bewerten (+1 Extra-Stempel)</span>
+      <a id="googleReviewBtn" href="https://www.google.com/search?q=Diablo+Tattoo+und+Piercing+Weimar+Bewertungen" target="_blank" rel="noopener" onclick="claimAutoGoogleBonus(event)" class="flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-2xl bg-red-600 hover:bg-red-500 border-2 border-red-500 text-xs font-black uppercase tracking-wider text-white shadow-xl transition active:scale-95">
+        <span id="googleBtnIcon">⭐</span>
+        <span id="googleBtnText">GOOGLE BEWERTEN (+1 EXTRA-STEMPEL)</span>
       </a>
       <button onclick="openInstallModal()" class="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-2xl bg-zinc-950 hover:bg-zinc-900 border-2 border-white/80 text-xs font-extrabold text-white transition active:scale-95">
         <span>📲</span>
-        <span>Als App speichern / Karte laden</span>
+        <span>ALS APP SPEICHERN / KARTE LADEN</span>
       </button>
     </div>
 
-    <!-- Footer with single exclusion note & lock -->
-    <footer class="mt-2 text-center text-[11px] text-zinc-300 space-y-1.5 font-semibold">
+    <!-- Footer mit einmaligem Tattoo-Ausschluss & Studio-Schloss -->
+    <footer class="mt-2 text-center text-[11px] text-zinc-400 space-y-1.5 font-semibold">
       <p>Diablo Tattoo &amp; Piercing Weimar · Erfurter Str. 22, 99423 Weimar</p>
-      <p class="text-[10px] text-zinc-300 font-bold flex items-center justify-center gap-1.5">
+      <p class="text-[10px] text-zinc-400 font-bold flex items-center justify-center gap-1.5">
         <span>Ausschließlich für Piercings · Tattoos ausgeschlossen.</span>
-        <button onclick="openPinModal()" aria-label="Studio Login" class="text-zinc-500 hover:text-white transition p-1">🔒</button>
+        <button onclick="openPinModal()" aria-label="Studio Login" class="text-zinc-600 hover:text-white transition p-1">🔒</button>
       </p>
-      <div class="pt-1 flex items-center justify-center gap-3 text-[10px] text-zinc-300 font-bold">
+      <div class="pt-1 flex items-center justify-center gap-3 text-[10px] text-zinc-400 font-bold">
         <button onclick="openImpressumModal()" class="underline hover:text-white transition">Impressum &amp; Datenschutz</button>
       </div>
     </footer>
   </main>
 
-  <!-- ADMIN / STUDIO CONTROL VIEW -->
+  <!-- STUDIO-KONTROLLE / ADMIN-MODUS (PIN 220099) -->
   <section id="adminView" class="hidden w-full max-w-md mx-auto px-4 pb-10 flex-1 flex flex-col gap-4">
     <div class="flex items-center justify-between bg-zinc-950 border-2 border-white rounded-2xl p-3">
       <div>
         <span class="text-xs font-black text-red-500 uppercase tracking-wider">Diensthandy-Modus</span>
         <h2 class="text-sm font-black text-white">Diablo Piercing Kontrolle</h2>
       </div>
-      <button onclick="exitAdminMode()" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-white/40 text-xs font-bold text-white">
-        Schließen ✕
-      </button>
+      <div class="flex items-center gap-1.5">
+        <button onclick="triggerPiercingCelebration()" class="px-2.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 border border-white text-xs font-black text-white transition active:scale-95" title="Konfetti &amp; Piercing-Regen testen">
+          🎉 Animation testen
+        </button>
+        <button onclick="exitAdminMode()" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-white/40 text-xs font-bold text-white">
+          Schließen ✕
+        </button>
+      </div>
     </div>
 
     <!-- Admin Tabs -->
@@ -292,7 +361,7 @@
         </div>
       </div>
 
-      <!-- Selected Customer Card Control -->
+      <!-- Ausgewählte Kundenkarte steuern -->
       <div id="adminSelectedCardBox" class="hidden rounded-2xl bg-zinc-950 border-2 border-red-500 p-4 space-y-4">
         <div class="flex items-center justify-between">
           <div>
@@ -318,7 +387,7 @@
 
           <div id="adminRedeemBox" class="hidden pt-2">
             <button onclick="adminRedeemReward('1 Gratis Piercing')" class="w-full py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 border-2 border-white text-xs font-black text-white transition shadow-lg uppercase tracking-wider">
-              🎁 1 Gratis Piercing einlösen
+              🎁 1 Gratis Piercing einlösen &amp; zurücksetzen
             </button>
           </div>
         </div>
@@ -367,7 +436,7 @@
       <div class="text-center">
         <h3 class="text-xs font-black uppercase tracking-wider text-white">Tresen-QR-Code für neue Kunden</h3>
         <p class="text-[11px] text-zinc-300 mt-1 font-medium">Diesen Code herunterladen, ausdrucken und am Empfang auslegen</p>
-        <div class="mt-3 inline-block bg-white p-4 rounded-2xl shadow-xl border-2 border-white">
+        <div class="mt-3 inline-block bg-white p-4 rounded-2xl shadow-xl border-2 border-red-600">
           <div id="counterQrCode"></div>
         </div>
         <div class="mt-3">
@@ -390,7 +459,7 @@
     </div>
   </section>
 
-  <!-- PRIVACY & STUDIO-NEWS OPT-IN MODAL -->
+  <!-- DATENSCHUTZ & STUDIO-NEWS CONSENT MODAL (Einmalig beim ersten Start, danach nur über ⚙️) -->
   <div id="consentModal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-3xl bg-zinc-950 border-2 border-white p-6 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
@@ -405,7 +474,7 @@
         Deine digitale Piercing-Karte speichert deine anonyme Karten-ID (<span class="font-mono text-white font-black">DTP-XXXX</span>) sowie deinen Stempelstand lokal und in unserer Studio-Cloud (Firebase), damit deine Stempel dauerhaft gesichert sind.
       </p>
 
-      <!-- Auswahloption / Toggle für Studio-News -->
+      <!-- Optionale Zustimmung zu Studio-News -->
       <div class="p-3.5 rounded-2xl bg-black border-2 border-white/80 space-y-2.5">
         <label for="newsOptInCheckbox" class="flex items-start gap-3 cursor-pointer select-none">
           <input id="newsOptInCheckbox" type="checkbox" checked class="mt-0.5 w-5 h-5 accent-red-600 rounded border-2 border-white cursor-pointer shrink-0" />
@@ -418,14 +487,9 @@
         </label>
       </div>
 
-      <div class="grid grid-cols-2 gap-2 pt-1">
-        <button onclick="savePrivacySettings(false)" class="py-3 rounded-2xl bg-black hover:bg-zinc-900 border-2 border-zinc-500 text-xs font-extrabold text-zinc-200 transition active:scale-95">
-          Nur Karte (ohne News)
-        </button>
-        <button onclick="savePrivacySettings(true)" class="py-3 rounded-2xl bg-red-600 hover:bg-red-500 border-2 border-white text-xs font-black text-white shadow-lg transition active:scale-95">
-          Auswahl speichern
-        </button>
-      </div>
+      <button onclick="confirmConsentAndOpen()" class="w-full py-3.5 rounded-2xl bg-red-600 hover:bg-red-500 border-2 border-white text-xs font-black uppercase tracking-wider text-white shadow-lg transition active:scale-95">
+        Verstanden &amp; Karte öffnen
+      </button>
     </div>
   </div>
 
@@ -447,7 +511,7 @@
         </div>
         <div>
           <p class="font-black text-white">Datenschutzhinweis</p>
-          <p>Es werden keine Klarnamen, E-Mail-Adressen oder Telefonnummern erhoben. Die Zuordnung erfolgt ausschließlich über eine zufällig generierte Kartennummer (<span class="font-mono font-bold text-white">DTP-XXXX</span>) in deinem Browser sowie in Google Firebase Firestore zur Synchronisation des Stempelstands. Studio-News sind optional und jederzeit über ⚙️ anpassbar.</p>
+          <p>Es werden keine Klarnamen, E-Mail-Adressen oder Telefonnummern erhoben. Die Zuordnung erfolgt ausschließlich über eine zufällig generierte Kartennummer (<span class="font-mono font-bold text-white">DTP-XXXX</span>) in deinem Browser sowie in Google Firebase Firestore zur Synchronisation des Stempelstands. Studio-News sind freiwillig und jederzeit über ⚙️ anpassbar.</p>
         </div>
       </div>
       <button onclick="closeImpressumModal()" class="w-full py-2.5 rounded-xl bg-white text-black hover:bg-zinc-200 text-xs font-black">Schließen</button>
@@ -487,8 +551,8 @@
           <p>Tippe oben rechts auf das <strong>Drei-Punkte-Menü</strong> und wähle <strong>„Zum Startbildschirm hinzufügen“</strong>.</p>
         </div>
 
-        <!-- Karten-Wiederherstellung für Kunden mit älterer ID -->
-        <div class="p-3 rounded-2xl bg-black border-2 border-red-500 space-y-2">
+        <!-- Manuelle Wiederherstellung bestehender DTP-XXXX Karten -->
+        <div class="p-3 rounded-2xl bg-black border-2 border-red-600 space-y-2">
           <p class="font-black text-white">🔄 Bestehende Karte wiederherstellen</p>
           <p class="text-[11px] text-zinc-300">Falls du deine Stempel auf einer älteren Kartennummer gespeichert hast, gib sie hier ein:</p>
           <div class="flex gap-2">
@@ -504,11 +568,11 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-zinc-950 border-2 border-white text-xs font-black text-white shadow-2xl"></div>
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-zinc-950 border-2 border-white text-xs font-black text-white shadow-2xl text-center max-w-[92vw]"></div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBj0BYGvbAqbwASEE9n-LL9aqh32kBIueI",
@@ -534,26 +598,51 @@
     let logoTapCount = 0;
     let logoTapTimer = null;
     let latestStudioNews = null;
+    let lastKnownStamps = null;
+    let celebrationAnimId = null;
 
-    // 1. STEMPELVERLUST-SCHUTZ: Karten-ID aus URL-Hash (#DTP-XXXX) oder LocalStorage laden und dauerhaft in URL verankern
-    const hashId = window.location.hash.replace("#", "").trim().toUpperCase();
-    let myCardId = localStorage.getItem("dtp_piercing_card_id");
+    // 1. STEMPELVERLUST-SCHUTZ: Karten-ID aus URL-Hash (#DTP-XXXX) oder localStorage laden & dauerhaft in URL verankern
+    function resolveCardId() {
+      let rawHash = "";
+      try {
+        rawHash = window.location.hash.replace("#", "").trim().toUpperCase();
+      } catch (e) {}
 
-    if (hashId.startsWith("DTP-") && hashId.length >= 8) {
-      myCardId = hashId;
-      localStorage.setItem("dtp_piercing_card_id", myCardId);
-    } else {
-      if (!myCardId) {
-        const randomNum = Math.floor(1000 + Math.random() * 9000);
-        myCardId = `DTP-${randomNum}`;
-        localStorage.setItem("dtp_piercing_card_id", myCardId);
+      let storedId = null;
+      try {
+        storedId = localStorage.getItem("dtp_piercing_card_id");
+      } catch (e) {}
+
+      let finalId = storedId;
+      if (rawHash.startsWith("DTP-") && rawHash.length >= 8) {
+        finalId = rawHash;
+        try {
+          localStorage.setItem("dtp_piercing_card_id", finalId);
+        } catch (e) {}
+      } else {
+        if (!finalId || !finalId.startsWith("DTP-")) {
+          const randomNum = Math.floor(1000 + Math.random() * 9000);
+          finalId = `DTP-${randomNum}`;
+          try {
+            localStorage.setItem("dtp_piercing_card_id", finalId);
+          } catch (e) {}
+        }
+        try {
+          window.history.replaceState(null, "", `#${finalId}`);
+        } catch (e) {}
       }
-      window.history.replaceState(null, "", `#${myCardId}`);
+      return finalId;
     }
 
+    let myCardId = resolveCardId();
     document.getElementById("modalCardIdHint1").textContent = myCardId;
 
-    let myCardData = JSON.parse(localStorage.getItem("dtp_piercing_card_data")) || {
+    let savedLocalCard = null;
+    try {
+      savedLocalCard = JSON.parse(localStorage.getItem("dtp_piercing_card_data"));
+    } catch (e) {}
+
+    let myCardData = (savedLocalCard && savedLocalCard.id === myCardId) ? savedLocalCard : {
       id: myCardId,
       stamps: 0,
       googleBonusGranted: false,
@@ -566,9 +655,219 @@
       [myCardId]: myCardData
     };
 
-    // 2. DATENSCHUTZ & STUDIO-NEWS OPT-IN LOGIK
+    // 2. VOLLBILD CANVAS KONFETTI & PIERCING-ANIMATION (Labrets, Nadeln, Ringe, Hufeisen, Totenköpfe)
+    function drawLabret(ctx, size) {
+      ctx.fillStyle = "#e4e4e7";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(-size * 0.45, size * 0.38, size * 0.9, size * 0.16, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#d4d4d8";
+      ctx.fillRect(-size * 0.08, -size * 0.25, size * 0.16, size * 0.63);
+
+      ctx.fillStyle = "#dc2626";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, -size * 0.34, size * 0.24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.beginPath();
+      ctx.arc(-size * 0.07, -size * 0.41, size * 0.06, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawPiercingNeedle(ctx, size) {
+      ctx.save();
+      ctx.rotate(-Math.PI / 4);
+
+      ctx.fillStyle = "#dc2626";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(-size * 0.65, -size * 0.13, size * 0.35, size * 0.26, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(-size * 0.3, -size * 0.09, size * 0.14, size * 0.18);
+
+      ctx.fillStyle = "#f4f4f5";
+      ctx.strokeStyle = "#a1a1aa";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.16, -size * 0.055);
+      ctx.lineTo(size * 0.68, -size * 0.055);
+      ctx.lineTo(size * 0.54, size * 0.055);
+      ctx.lineTo(-size * 0.16, size * 0.055);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawBcrRing(ctx, size) {
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 4;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(0, 0, size * 0.42, -Math.PI * 0.32, Math.PI * 1.32);
+      ctx.stroke();
+
+      ctx.fillStyle = "#dc2626";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(0, -size * 0.42, size * 0.18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    function drawHorseshoeBarbell(ctx, size) {
+      ctx.strokeStyle = "#e4e4e7";
+      ctx.lineWidth = 3.8;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(0, 0, size * 0.38, -Math.PI * 0.22, Math.PI * 1.22);
+      ctx.stroke();
+
+      const r = size * 0.38;
+      const angle1 = -Math.PI * 0.22;
+      const angle2 = Math.PI * 1.22;
+      [angle1, angle2].forEach((ang) => {
+        ctx.fillStyle = "#dc2626";
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(Math.cos(ang) * r, Math.sin(ang) * r, size * 0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+    }
+
+    window.triggerPiercingCelebration = () => {
+      const canvas = document.getElementById("celebrationCanvas");
+      if (!canvas) return;
+
+      if (celebrationAnimId) {
+        cancelAnimationFrame(celebrationAnimId);
+        celebrationAnimId = null;
+      }
+
+      const dpr = window.devicePixelRatio || 1;
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.classList.remove("hidden");
+
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      const confettiPalette = ["#dc2626", "#ffffff", "#fbbf24", "#ef4444", "#f4f4f5"];
+      const piercingTypes = ["labret", "needle", "bcr", "horseshoe", "skull"];
+      const particles = [];
+      const totalCount = 78;
+
+      for (let i = 0; i < totalCount; i++) {
+        const isPiercing = i % 3 === 0;
+        particles.push({
+          x: Math.random() * width,
+          y: -30 - Math.random() * (height * 0.65),
+          vx: (Math.random() - 0.5) * 2.4,
+          vy: 2.6 + Math.random() * 3.4,
+          rotation: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.09,
+          swayPhase: Math.random() * Math.PI * 2,
+          swaySpeed: 0.03 + Math.random() * 0.03,
+          isPiercing,
+          kind: piercingTypes[i % piercingTypes.length],
+          color: confettiPalette[i % confettiPalette.length],
+          size: isPiercing ? (26 + Math.random() * 10) : (7 + Math.random() * 6),
+          isCircle: i % 4 === 0
+        });
+      }
+
+      const startTime = performance.now();
+      const durationMs = 4600;
+
+      function animateFrame(now) {
+        const elapsed = now - startTime;
+        const progress = elapsed / durationMs;
+
+        ctx.clearRect(0, 0, width, height);
+
+        const globalAlpha = progress > 0.78 ? Math.max(0, 1 - (progress - 0.78) / 0.22) : 1;
+        ctx.save();
+        ctx.globalAlpha = globalAlpha;
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.swayPhase += p.swaySpeed;
+          p.x += p.vx + Math.sin(p.swayPhase) * 1.1;
+          p.y += p.vy;
+          p.rotation += p.vRot;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation);
+
+          if (p.isPiercing) {
+            if (p.kind === "labret") {
+              drawLabret(ctx, p.size);
+            } else if (p.kind === "needle") {
+              drawPiercingNeedle(ctx, p.size * 1.15);
+            } else if (p.kind === "bcr") {
+              drawBcrRing(ctx, p.size);
+            } else if (p.kind === "horseshoe") {
+              drawHorseshoeBarbell(ctx, p.size);
+            } else {
+              ctx.font = `${Math.round(p.size * 0.85)}px sans-serif`;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText("💀", 0, 0);
+            }
+          } else {
+            ctx.fillStyle = p.color;
+            if (p.isCircle) {
+              ctx.beginPath();
+              ctx.arc(0, 0, p.size * 0.5, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              ctx.fillRect(-p.size * 0.6, -p.size * 0.32, p.size * 1.2, p.size * 0.64);
+            }
+          }
+
+          ctx.restore();
+        }
+
+        ctx.restore();
+
+        if (elapsed < durationMs) {
+          celebrationAnimId = requestAnimationFrame(animateFrame);
+        } else {
+          ctx.clearRect(0, 0, width, height);
+          canvas.classList.add("hidden");
+          celebrationAnimId = null;
+        }
+      }
+
+      celebrationAnimId = requestAnimationFrame(animateFrame);
+    };
+
+    // 3. DATENSCHUTZ & STUDIO-NEWS OPT-IN LOGIK (Einmalig beim ersten Start, jederzeit über ⚙️)
     function isNewsAllowed() {
-      return localStorage.getItem("dtp_news_optin") === "true";
+      try {
+        return localStorage.getItem("dtp_news_optin") === "true";
+      } catch (e) {
+        return false;
+      }
     }
 
     function updateNewsBannerVisibility() {
@@ -581,16 +880,21 @@
       } else {
         banner.classList.add("hidden");
       }
+      setTimeout(syncFlipContainerHeight, 40);
     }
 
-    if (!localStorage.getItem("dtp_privacy_accepted")) {
-      document.getElementById("newsOptInCheckbox").checked = true;
-      document.getElementById("consentModal").classList.remove("hidden");
-    }
+    try {
+      if (!localStorage.getItem("dtp_privacy_accepted")) {
+        document.getElementById("newsOptInCheckbox").checked = true;
+        document.getElementById("consentModal").classList.remove("hidden");
+      }
+    } catch (e) {}
 
     window.openConsentModal = () => {
-      const savedOptIn = localStorage.getItem("dtp_news_optin");
-      document.getElementById("newsOptInCheckbox").checked = savedOptIn !== "false";
+      try {
+        const savedOptIn = localStorage.getItem("dtp_news_optin");
+        document.getElementById("newsOptInCheckbox").checked = savedOptIn !== "false";
+      } catch (e) {}
       document.getElementById("consentModal").classList.remove("hidden");
     };
 
@@ -598,13 +902,15 @@
       document.getElementById("consentModal").classList.add("hidden");
     };
 
-    window.savePrivacySettings = (useCheckboxState) => {
-      const allowNews = useCheckboxState ? document.getElementById("newsOptInCheckbox").checked : false;
-      localStorage.setItem("dtp_privacy_accepted", "true");
-      localStorage.setItem("dtp_news_optin", allowNews ? "true" : "false");
+    window.confirmConsentAndOpen = () => {
+      const allowNews = document.getElementById("newsOptInCheckbox").checked;
+      try {
+        localStorage.setItem("dtp_privacy_accepted", "true");
+        localStorage.setItem("dtp_news_optin", allowNews ? "true" : "false");
+      } catch (e) {}
       document.getElementById("consentModal").classList.add("hidden");
       updateNewsBannerVisibility();
-      showToast(allowNews ? "Einstellungen gespeichert (Studio-News aktiv)" : "Einstellungen gespeichert (Studio-News deaktiviert)");
+      showToast(allowNews ? "Einstellungen gespeichert (Studio-News aktiv)" : "Einstellungen gespeichert (ohne Studio-News)");
     };
 
     window.restoreCardById = (inputId) => {
@@ -612,9 +918,11 @@
       if (!clean.startsWith("DTP-") || clean.length < 8) {
         return showToast("Ungültige Karten-ID (z. B. DTP-4821)");
       }
-      localStorage.setItem("dtp_piercing_card_id", clean);
-      localStorage.removeItem("dtp_piercing_card_data");
-      window.location.hash = clean;
+      try {
+        localStorage.setItem("dtp_piercing_card_id", clean);
+        localStorage.removeItem("dtp_piercing_card_data");
+        window.location.hash = clean;
+      } catch (e) {}
       window.location.reload();
     };
 
@@ -633,34 +941,39 @@
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.classList.remove("hidden");
-      setTimeout(() => t.classList.add("hidden"), 2800);
+      setTimeout(() => t.classList.add("hidden"), 3000);
     }
 
     function setCloudStatus(connected) {
       isCloudConnected = connected;
       const badge = document.getElementById("cloudStatusBadge");
       if (connected) {
-        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white border border-white";
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-white"></span> Cloud Live`;
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500 text-black shadow";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-black"></span> CLOUD LIVE`;
       } else {
-        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-zinc-900 text-zinc-300 border border-zinc-600";
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-zinc-400"></span> Lokal`;
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-zinc-900 text-zinc-300 border border-zinc-600";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span> LOKAL`;
       }
     }
 
-    // Automatische Höhenanpassung des 3D-Flip-Containers ohne Lücken
+    // Dynamische Höhenanpassung für Vorder- & Rückseite
     function syncFlipContainerHeight() {
       const inner = document.getElementById("cardFlipInner");
       const activeFace = isCardFlipped ? document.getElementById("cardBack") : document.getElementById("cardFront");
-      if (inner && activeFace) {
+      if (inner && activeFace && activeFace.offsetHeight > 0) {
         inner.style.height = `${activeFace.offsetHeight}px`;
       }
     }
 
     function renderCustomerCard(data) {
+      const previousStamps = lastKnownStamps !== null ? lastKnownStamps : data.stamps;
+      lastKnownStamps = data.stamps;
+
       myCardData = data;
       localCardsCache[data.id] = data;
-      localStorage.setItem("dtp_piercing_card_data", JSON.stringify(data));
+      try {
+        localStorage.setItem("dtp_piercing_card_data", JSON.stringify(data));
+      } catch (e) {}
 
       document.getElementById("displayCardId").textContent = data.id;
       document.getElementById("stampCounterText").textContent = `${data.stamps} / 5 Stempel`;
@@ -668,20 +981,31 @@
       const remaining = Math.max(0, 5 - data.stamps);
       const rewardBadge = document.getElementById("rewardStatusBadge");
       if (data.stamps >= 5) {
-        rewardBadge.textContent = "🎉 Prämie bereit!";
-        rewardBadge.className = "text-[11px] font-black text-emerald-400";
+        rewardBadge.textContent = "🎉 PRÄMIE BEREIT!";
+        rewardBadge.className = "text-[11px] font-black uppercase text-emerald-600";
       } else {
-        rewardBadge.textContent = `Noch ${remaining} Piercing${remaining === 1 ? "" : "s"}`;
-        rewardBadge.className = "text-[11px] font-extrabold text-white";
+        rewardBadge.textContent = `NOCH ${remaining} PIERCING${remaining === 1 ? "" : "S"}`;
+        rewardBadge.className = "text-[11px] font-black uppercase text-red-600";
       }
 
+      // Google-Bewertung Button & Status-Anzeige aktualisieren (dauerhaft einmalig)
       const googleStatus = document.getElementById("googleBonusStatus");
+      const googleBtn = document.getElementById("googleReviewBtn");
+      const googleBtnIcon = document.getElementById("googleBtnIcon");
+      const googleBtnText = document.getElementById("googleBtnText");
+
       if (data.googleBonusGranted) {
-        googleStatus.innerHTML = `<span class="text-emerald-400 font-black">⭐ Google-Bonus erhalten (einmalig)</span>`;
-      } else if (data.googleClicked) {
-        googleStatus.innerHTML = `<span class="text-amber-300 font-extrabold">⭐ Bewertung angeklickt (im Studio bestätigen)</span>`;
+        googleStatus.innerHTML = `<span class="text-emerald-400 font-extrabold">⭐ Google-Bonus erhalten (einmalig)</span>`;
+        googleBtn.className = "flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-2xl bg-zinc-900 border-2 border-zinc-700 text-xs font-black uppercase tracking-wider text-emerald-400 cursor-not-allowed opacity-80";
+        googleBtn.setAttribute("aria-disabled", "true");
+        googleBtnIcon.textContent = "✓";
+        googleBtnText.textContent = "GOOGLE-BONUS BEREITS ERHALTEN";
       } else {
         googleStatus.textContent = "⭐ Google-Bewertung: +1 Extra-Stempel möglich";
+        googleBtn.className = "flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-2xl bg-red-600 hover:bg-red-500 border-2 border-red-500 text-xs font-black uppercase tracking-wider text-white shadow-xl transition active:scale-95";
+        googleBtn.removeAttribute("aria-disabled");
+        googleBtnIcon.textContent = "⭐";
+        googleBtnText.textContent = "GOOGLE BEWERTEN (+1 EXTRA-STEMPEL)";
       }
 
       const grid = document.getElementById("stampsGrid");
@@ -690,13 +1014,19 @@
         const filled = i <= data.stamps;
         const div = document.createElement("div");
         div.className = filled
-          ? "aspect-square rounded-2xl stamp-active-ultra flex flex-col items-center justify-center text-white font-black text-sm transition-all shadow-md"
-          : "aspect-square rounded-2xl bg-black border-2 border-dashed border-white/60 flex flex-col items-center justify-center text-white font-black text-xs";
+          ? "aspect-square rounded-2xl stamp-active-pass flex flex-col items-center justify-center text-white font-black text-sm transition-all shadow-md"
+          : "aspect-square rounded-2xl bg-zinc-900/90 border-2 border-dashed border-zinc-600 flex flex-col items-center justify-center text-zinc-400 font-extrabold text-xs";
         div.innerHTML = filled
           ? `<span class="text-base leading-none">💀</span><span class="text-[9px] mt-1 uppercase tracking-wider font-black">#${i}</span>`
           : `<span>${i}</span>`;
         grid.appendChild(div);
       }
+
+      // Konfetti & Piercing-Animation auslösen, sobald 5 / 5 Stempel erreicht werden
+      if (data.stamps >= 5 && previousStamps < 5) {
+        triggerPiercingCelebration();
+      }
+
       setTimeout(syncFlipContainerHeight, 50);
     }
 
@@ -706,8 +1036,10 @@
       custQr.innerHTML = "";
       counterQr.innerHTML = "";
 
+      if (typeof QRCode === "undefined") return;
+
       const personalUrl = `${LIVE_APP_URL}#${myCardId}`;
-      new QRCode(custQr, { text: personalUrl, width: 140, height: 140, colorDark: "#000000", colorLight: "#ffffff" });
+      new QRCode(custQr, { text: personalUrl, width: 148, height: 148, colorDark: "#000000", colorLight: "#ffffff" });
 
       document.getElementById("currentAppUrl").textContent = LIVE_APP_URL;
       new QRCode(counterQr, { text: LIVE_APP_URL, width: 200, height: 200, colorDark: "#000000", colorLight: "#ffffff" });
@@ -779,7 +1111,6 @@
             }
             latestStudioNews = s;
             updateNewsBannerVisibility();
-            setTimeout(syncFlipContainerHeight, 50);
           }
         });
 
@@ -808,31 +1139,80 @@
           });
         });
       } catch (err) {
-        console.warn("Firestore Fallback:", err);
+        console.warn("Firestore Offline-Modus:", err);
         setCloudStatus(false);
       }
     }
 
+    // SAFARI/IOS FLIP-FIX: Versteckt die inaktive Kartenseite explizit via visibility/opacity,
+    // damit die längere Vorderseite niemals spiegelverkehrt unter der Rückseite hervorsteht.
     window.flipCard = () => {
       const flipInner = document.getElementById("cardFlipInner");
+      const frontFace = document.getElementById("cardFront");
+      const backFace = document.getElementById("cardBack");
+
       isCardFlipped = !isCardFlipped;
       flipInner.classList.toggle("is-flipped", isCardFlipped);
+
+      if (isCardFlipped) {
+        backFace.classList.remove("face-hidden");
+        backFace.classList.add("face-visible");
+        setTimeout(() => {
+          if (isCardFlipped) {
+            frontFace.classList.remove("face-visible");
+            frontFace.classList.add("face-hidden");
+          }
+        }, 180);
+      } else {
+        frontFace.classList.remove("face-hidden");
+        frontFace.classList.add("face-visible");
+        setTimeout(() => {
+          if (!isCardFlipped) {
+            backFace.classList.remove("face-visible");
+            backFace.classList.add("face-hidden");
+          }
+        }, 180);
+      }
+
       syncFlipContainerHeight();
     };
 
-    window.markGoogleClicked = async () => {
+    // 4. AUTOMATISCHER EINMALIGER GOOGLE-BONUS BEI KLICK
+    window.claimAutoGoogleBonus = async (event) => {
       if (myCardData.googleBonusGranted) {
-        return showToast("Du hast den Google-Bonus bereits erhalten!");
+        if (event) event.preventDefault();
+        return showToast("Google-Bonus wurde bereits eingelöst (einmalig)!");
       }
-      myCardData.googleClicked = true;
-      myCardData.updatedAt = Date.now();
-      renderCustomerCard(myCardData);
+
+      const nextStamps = Math.min(5, (myCardData.stamps || 0) + 1);
+      const updatedCard = {
+        ...myCardData,
+        stamps: nextStamps,
+        googleBonusGranted: true,
+        googleClicked: true,
+        updatedAt: Date.now()
+      };
+
+      renderCustomerCard(updatedCard);
+
+      if (selectedAdminCardId === myCardId) {
+        selectedAdminCardData = updatedCard;
+        updateAdminCardUI();
+      }
+
       if (isCloudConnected) {
         try {
-          await updateDoc(doc(db, "cards", myCardId), { googleClicked: true, updatedAt: Date.now() });
-        } catch (e) {}
+          await setDoc(doc(db, "cards", myCardId), updatedCard, { merge: true });
+        } catch (e) {
+          console.warn("Fehler beim Speichern des Google-Bonus:", e);
+        }
+      } else {
+        renderLocalCustomersList();
       }
-      showToast("Google-Bewertung markiert! Bitte im Studio bestätigen lassen.");
+
+      showToast(nextStamps >= 5
+        ? "🎉 +1 Google-Stempel! Alle 5 Stempel voll – Prämie bereit!"
+        : "⭐ Danke! +1 Extra-Stempel wurde sofort gutgeschrieben!");
     };
 
     window.openPinModal = () => {
@@ -848,7 +1228,11 @@
 
     window.verifyPin = () => {
       const entered = document.getElementById("pinInput").value.trim();
-      const savedLocalPin = localStorage.getItem("dtp_studio_pin");
+      let savedLocalPin = null;
+      try {
+        savedLocalPin = localStorage.getItem("dtp_studio_pin");
+      } catch (e) {}
+
       if (entered === studioPin || entered === "220099" || (savedLocalPin && entered === savedLocalPin)) {
         closePinModal();
         document.getElementById("customerView").classList.add("hidden");
@@ -881,8 +1265,14 @@
 
     window.toggleQrScanner = () => {
       const btn = document.getElementById("startScannerBtn");
+      if (typeof Html5Qrcode === "undefined") {
+        return showToast("Scanner-Bibliothek nicht verfügbar");
+      }
       if (html5QrScanner) {
         html5QrScanner.stop().then(() => {
+          html5QrScanner = null;
+          btn.textContent = "Kamera starten";
+        }).catch(() => {
           html5QrScanner = null;
           btn.textContent = "Kamera starten";
         });
@@ -904,13 +1294,14 @@
             html5QrScanner.stop().then(() => {
               html5QrScanner = null;
               btn.textContent = "Kamera starten";
-            });
+            }).catch(() => {});
           }
         },
         () => {}
       ).catch(() => {
         showToast("Kamerazugriff nicht möglich");
         btn.textContent = "Kamera starten";
+        html5QrScanner = null;
       });
     };
 
@@ -964,12 +1355,18 @@
 
     window.adminAddStamp = async (delta) => {
       if (!selectedAdminCardData) return;
+      const prevStamps = selectedAdminCardData.stamps;
       selectedAdminCardData.stamps = Math.max(0, Math.min(5, selectedAdminCardData.stamps + delta));
       selectedAdminCardData.updatedAt = Date.now();
       localCardsCache[selectedAdminCardData.id] = selectedAdminCardData;
       updateAdminCardUI();
 
-      if (selectedAdminCardData.id === myCardId) renderCustomerCard(selectedAdminCardData);
+      if (selectedAdminCardData.id === myCardId) {
+        renderCustomerCard(selectedAdminCardData);
+      } else if (selectedAdminCardData.stamps >= 5 && prevStamps < 5) {
+        triggerPiercingCelebration();
+      }
+
       if (isCloudConnected) {
         try {
           await setDoc(doc(db, "cards", selectedAdminCardData.id), selectedAdminCardData);
@@ -982,13 +1379,19 @@
 
     window.adminGrantGoogleBonus = async () => {
       if (!selectedAdminCardData || selectedAdminCardData.googleBonusGranted) return;
+      const prevStamps = selectedAdminCardData.stamps;
       selectedAdminCardData.googleBonusGranted = true;
       selectedAdminCardData.stamps = Math.min(5, selectedAdminCardData.stamps + 1);
       selectedAdminCardData.updatedAt = Date.now();
       localCardsCache[selectedAdminCardData.id] = selectedAdminCardData;
       updateAdminCardUI();
 
-      if (selectedAdminCardData.id === myCardId) renderCustomerCard(selectedAdminCardData);
+      if (selectedAdminCardData.id === myCardId) {
+        renderCustomerCard(selectedAdminCardData);
+      } else if (selectedAdminCardData.stamps >= 5 && prevStamps < 5) {
+        triggerPiercingCelebration();
+      }
+
       if (isCloudConnected) {
         try {
           await setDoc(doc(db, "cards", selectedAdminCardData.id), selectedAdminCardData);
@@ -1051,7 +1454,9 @@
       const newPin = document.getElementById("newPinInput").value.trim();
       if (newPin.length < 6) return showToast("Code muss mind. 6 Stellen haben");
       studioPin = newPin;
-      localStorage.setItem("dtp_studio_pin", newPin);
+      try {
+        localStorage.setItem("dtp_studio_pin", newPin);
+      } catch (e) {}
       if (isCloudConnected) {
         try {
           await setDoc(doc(db, "settings", "studio"), { pin: newPin }, { merge: true });
@@ -1075,7 +1480,10 @@
     }
 
     window.addEventListener("resize", syncFlipContainerHeight);
-    initCloudSync();
+    window.addEventListener("load", () => {
+      syncFlipContainerHeight();
+      initCloudSync();
+    });
   </script>
 </body>
 </html>
