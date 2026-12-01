@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de" class="overflow-x-hidden">
+<html lang="de">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -11,13 +11,9 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&display=swap');
     html, body {
-      max-width: 100%;
       overflow-x: hidden;
-      box-sizing: border-box;
-    }
-    *, *::before, *::after {
       box-sizing: border-box;
     }
     body {
@@ -26,234 +22,196 @@
       color: #ffffff;
       -webkit-tap-highlight-color: transparent;
     }
-    /* High-Contrast Poster & Streetwear Card Styling */
-    .bold-card {
-      background-color: #080808;
+    /* Ultra High-Contrast Karte & Stempel */
+    .ultra-card {
+      background: #050505;
       border: 2px solid #ffffff;
-      box-shadow: 0 10px 0 0 #dc2626;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.95), 0 0 0 1px #dc2626;
     }
-    .stamp-active-bold {
-      background-color: #dc2626;
+    .stamp-active-ultra {
+      background: #dc2626;
       border: 2px solid #ffffff;
-      box-shadow: 0 3px 0 0 rgba(255, 255, 255, 0.25);
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.75);
     }
-    /* 3D Flip Card with Absolute Faces & Dynamic Auto-Fit Container Height (Zero Gaps) */
+    /* 3D Flip Animation & Auto-Height Sync ohne Lücken */
     .flip-perspective {
       perspective: 1200px;
-      width: 100%;
-      padding-bottom: 10px; /* accommodates the 10px solid red poster shadow */
     }
     .flip-inner {
-      position: relative;
-      width: 100%;
-      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), height 0.3s ease;
       transform-style: preserve-3d;
-      -webkit-transform-style: preserve-3d;
+      height: auto;
     }
     .flip-inner.is-flipped {
       transform: rotateY(180deg);
     }
     .flip-face {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: fit-content;
+      grid-area: 1 / 1;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      transition: visibility 0.3s ease;
-    }
-    .flip-front {
-      transform: rotateY(0deg);
-      visibility: visible;
-      pointer-events: auto;
-      z-index: 2;
-    }
-    .flip-inner.is-flipped .flip-front {
-      visibility: hidden;
-      pointer-events: none;
-      z-index: 1;
+      height: fit-content;
     }
     .flip-back {
       transform: rotateY(180deg);
-      visibility: hidden;
-      pointer-events: none;
-      z-index: 1;
-    }
-    .flip-inner.is-flipped .flip-back {
-      visibility: visible;
-      pointer-events: auto;
-      z-index: 2;
     }
     #customerLargeQr img, #customerLargeQr canvas,
     #counterQrCode img, #counterQrCode canvas {
       display: block;
       margin: 0 auto;
-      max-width: 100%;
-      height: auto;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between bg-[#000000] text-white selection:bg-red-600 selection:text-white">
+<body class="min-h-screen flex flex-col justify-between bg-black text-white selection:bg-red-600 selection:text-white">
 
-  <!-- High-Contrast Top Header (5 taps on DTP logo opens Studio Control; Top-Right Settings button) -->
-  <header class="w-full max-w-md mx-auto px-4 pt-4 pb-2.5 flex items-center justify-between gap-2">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <div id="secretLogoTrigger" onclick="handleLogoTap()" class="w-10 h-10 shrink-0 rounded-xl bg-red-600 border-2 border-white flex items-center justify-center font-black text-sm tracking-tighter text-white cursor-pointer select-none active:translate-y-0.5 transition">
+  <!-- Top Header -->
+  <header class="w-full max-w-md mx-auto px-4 pt-5 pb-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div id="secretLogoTrigger" onclick="handleLogoTap()" class="w-10 h-10 rounded-xl bg-red-600 border-2 border-white flex items-center justify-center font-black text-sm tracking-tighter text-white shadow-lg cursor-pointer select-none active:scale-95 transition">
         DTP
       </div>
-      <div class="min-w-0">
-        <div class="flex items-center gap-2 flex-wrap">
-          <span class="text-xs font-black uppercase tracking-wider text-white">PIERCING PASS</span>
-          <span id="cloudStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-amber-400 text-black">
-            <span class="w-1.5 h-1.5 rounded-full bg-black animate-pulse"></span> Verbinde...
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-black uppercase tracking-wider text-white">Piercing Pass</span>
+          <span id="cloudStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-zinc-950 text-white border border-white/40">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Verbinde...
           </span>
         </div>
-        <p class="text-[11px] font-bold text-zinc-400 truncate">Digitale Piercing-Treuekarte</p>
+        <p class="text-[11px] text-zinc-300 font-bold">Exklusiv für Piercings</p>
       </div>
     </div>
-
-    <!-- Top-Right Privacy & News Consent Settings Button -->
-    <button onclick="openConsentModal(true)" aria-label="Datenschutz & News-Einstellungen" title="Datenschutz & News-Einstellungen" class="p-2.5 shrink-0 rounded-xl bg-neutral-900 hover:bg-neutral-800 border-2 border-white text-white transition active:translate-y-0.5 flex items-center gap-1.5">
-      <span class="text-sm leading-none" aria-hidden="true">⚙️</span>
-      <span class="text-[11px] font-black uppercase hidden sm:inline">Einstellungen</span>
+    <button onclick="openConsentModal()" class="w-10 h-10 rounded-xl bg-zinc-950 hover:bg-zinc-900 border-2 border-white flex items-center justify-center text-white transition active:scale-95 text-base shadow" title="Datenschutz & News-Einstellungen">
+      ⚙️
     </button>
   </header>
 
   <!-- Main Customer View -->
-  <main id="customerView" class="w-full max-w-md mx-auto px-4 pb-8 flex-1 flex flex-col gap-3.5">
+  <main id="customerView" class="w-full max-w-md mx-auto px-4 pb-8 flex-1 flex flex-col gap-4">
     
-    <!-- Live Studio News Banner -->
-    <div id="newsBanner" class="hidden rounded-2xl bg-red-600 border-2 border-white p-3.5 text-white">
+    <!-- Live Studio News Banner (nur sichtbar wenn Nutzer zugestimmt hat) -->
+    <div id="newsBanner" class="hidden rounded-2xl bg-zinc-950 border-2 border-red-500 p-3.5 shadow-xl">
       <div class="flex items-start gap-2.5">
-        <span class="text-lg leading-none">📢</span>
-        <div class="flex-1 min-w-0">
-          <div class="flex items-center justify-between gap-2">
-            <span id="newsTag" class="inline-block px-2 py-0.5 rounded bg-black text-[10px] font-black uppercase tracking-wider text-white">Studio-Info</span>
-            <span id="newsDate" class="text-[11px] font-bold text-white/90 shrink-0"></span>
+        <span class="text-base leading-none mt-0.5">📢</span>
+        <div class="flex-1">
+          <div class="flex items-center justify-between">
+            <span id="newsTag" class="text-[10px] font-black uppercase tracking-wider text-red-500">Studio-Info</span>
+            <span id="newsDate" class="text-[10px] text-zinc-300 font-bold"></span>
           </div>
-          <p id="newsText" class="text-xs font-bold text-white mt-1.5 leading-snug break-words"></p>
+          <p id="newsText" class="text-xs text-white font-semibold mt-1 leading-relaxed"></p>
         </div>
       </div>
     </div>
 
-    <!-- 3D Flip Loyalty Card Container (Exact Auto-Fit Height, Zero Gaps on Both Sides) -->
+    <!-- 3D Flip Loyalty Card Container -->
     <div class="flip-perspective w-full">
       <div id="cardFlipInner" class="flip-inner w-full">
         
-        <!-- FRONT OF CARD (With Large Centered QR Code & Zero Gaps) -->
-        <div id="cardFront" class="flip-face flip-front rounded-3xl bold-card overflow-hidden">
-          <!-- Top High-Contrast Strip -->
-          <div class="bg-red-600 border-b-2 border-white px-4 py-2 text-center">
-            <span class="text-[10px] sm:text-[11px] font-black uppercase tracking-widest text-white block">
-              EXKLUSIV FÜR PIERCINGS · TREUEPASS
-            </span>
-          </div>
-
-          <div class="p-5 sm:p-6">
-            <!-- Studio Title -->
+        <!-- FRONT OF CARD -->
+        <div id="cardFront" class="flip-face w-full rounded-3xl ultra-card p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <!-- Header Badge & Studio Title -->
             <div>
-              <h1 class="text-xl sm:text-2xl font-black uppercase tracking-tight text-white leading-none">
-                DIABLO TATTOO &amp; PIERCING WEIMAR
+              <span class="inline-block px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest bg-red-600 text-white border border-white mb-3">
+                Exklusiv für Piercings
+              </span>
+              <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white leading-tight">
+                Diablo Tattoo &amp; Piercing Weimar
               </h1>
-              <p class="text-xs font-extrabold uppercase tracking-wider text-red-500 mt-1.5">
-                Digitale Piercing-Treuekarte
-              </p>
+              <p class="text-xs text-zinc-300 font-bold mt-0.5">Digitale Piercing-Treuekarte</p>
             </div>
 
-            <!-- 5 High-Contrast Skull Stamp Fields -->
+            <!-- Stamp Progress (5 Fields with Skull Icons) -->
             <div class="mt-4 sm:mt-5">
               <div class="flex items-center justify-between text-xs mb-2">
-                <span class="font-extrabold uppercase tracking-wider text-zinc-300">Dein Stempelstand</span>
-                <span id="stampCounterText" class="px-2.5 py-0.5 rounded-md bg-white text-black font-black text-xs">0 / 5 Stempel</span>
+                <span class="text-zinc-200 font-black uppercase tracking-wider text-[11px]">Dein Stempelstand</span>
+                <span id="stampCounterText" class="font-black text-white bg-red-600 px-2.5 py-0.5 rounded-md border border-white">0 / 5 Stempel</span>
               </div>
 
-              <div id="stampsGrid" class="grid grid-cols-5 gap-1.5 sm:gap-2">
-                <!-- 5 Skull Stamps rendered by JS -->
+              <div id="stampsGrid" class="grid grid-cols-5 gap-2">
+                <!-- 5 Stamps rendered by JS -->
               </div>
             </div>
 
-            <!-- High-Contrast White Reward Box -->
-            <div class="mt-4 rounded-2xl bg-white text-black border-2 border-red-600 p-3.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] font-black uppercase tracking-wider bg-black text-white px-2 py-0.5 rounded">
-                  PRÄMIE BEI 5 STEMPELN
-                </span>
-                <span id="rewardStatusBadge" class="text-[11px] font-black uppercase text-red-600 shrink-0">Noch 5 Piercings</span>
+            <!-- Reward Box (1 Gratis Piercing) -->
+            <div class="mt-4 rounded-2xl bg-black border-2 border-white/80 p-3.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-black uppercase tracking-wider text-zinc-300">Prämie bei 5 Stempeln</span>
+                <span id="rewardStatusBadge" class="text-[11px] font-extrabold text-white">Noch 5 Piercings</span>
               </div>
-              <p class="text-lg sm:text-xl font-black uppercase tracking-tight text-black mt-1.5">
-                🎁 1 GRATIS PIERCING
+              <p class="text-base font-black text-white mt-0.5">
+                🎁 1 Gratis Piercing
               </p>
-              <p class="text-[11px] font-bold text-zinc-800 mt-0.5 leading-snug">
+              <p class="text-[11px] text-zinc-300 mt-0.5 leading-snug font-semibold">
                 Gültig 1 Jahr ab Ausstellung.
               </p>
             </div>
           </div>
 
-          <!-- Large Centered Customer QR Code & Bold ID Footer (Tightly fitted, zero empty space) -->
-          <div class="px-5 sm:px-6 py-4 border-t-2 border-zinc-800 bg-neutral-950 flex flex-col items-center text-center">
-            <div class="bg-white p-3 rounded-2xl border-2 border-red-600 shadow-lg">
+          <!-- Large Centered Customer QR Code & ID Footer -->
+          <div class="mt-4 sm:mt-5 pt-4 border-t-2 border-white/30 flex flex-col items-center text-center">
+            <div class="bg-white p-2.5 rounded-2xl shadow-xl border-2 border-white">
               <div id="customerLargeQr" class="flex items-center justify-center"></div>
             </div>
-            <span id="displayCardId" class="font-mono text-base sm:text-lg font-black tracking-widest text-white bg-red-600 px-3.5 py-0.5 rounded-lg border border-white mt-2.5">DTP-0000</span>
-            <span id="googleBonusStatus" class="text-[11px] font-bold text-zinc-300 mt-1.5 leading-snug">⭐ Google-Bewertung: +1 Extra-Stempel möglich</span>
+            <span id="displayCardId" class="font-mono text-base font-black tracking-widest text-white mt-2.5 bg-black px-3.5 py-1 rounded-lg border-2 border-white">DTP-0000</span>
+            <span id="googleBonusStatus" class="text-[11px] text-zinc-200 font-bold mt-1.5">⭐ Google-Bewertung: +1 Extra-Stempel möglich</span>
           </div>
         </div>
 
-        <!-- BACK OF CARD (Compact Studio & Team Info, Ends Directly After 3rd Instagram Button) -->
-        <div id="cardBack" class="flip-face flip-back rounded-3xl bold-card overflow-hidden">
-          <!-- Top High-Contrast Strip -->
-          <div class="bg-white border-b-2 border-red-600 px-4 py-2 flex items-center justify-between gap-2 text-black">
-            <span class="text-[11px] font-black uppercase tracking-wider shrink-0">STUDIO &amp; TEAM</span>
-            <span class="text-[11px] font-extrabold text-right">Erfurter Str. 22, 99423 Weimar</span>
-          </div>
+        <!-- BACK OF CARD -->
+        <div id="cardBack" class="flip-face flip-back w-full rounded-3xl ultra-card p-5 sm:p-6 flex flex-col justify-between">
+          <div class="space-y-3 sm:space-y-4">
+            <!-- Header -->
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-black uppercase tracking-wider text-red-500">Studio &amp; Team</span>
+              <span class="text-xs text-white font-bold text-right">Erfurter Str. 22, 99423 Weimar</span>
+            </div>
 
-          <div class="p-5 sm:p-6 space-y-3.5">
-            <!-- Studio Info Box -->
-            <div class="rounded-2xl bg-neutral-950 border-2 border-zinc-700 p-3.5 space-y-2 text-xs">
-              <div class="flex justify-between items-start gap-2">
-                <span class="font-bold uppercase text-zinc-400 shrink-0">Studio:</span>
+            <!-- Studio Info -->
+            <div class="space-y-1.5 text-xs text-white bg-black border-2 border-white/80 rounded-2xl p-3.5">
+              <div class="flex justify-between gap-2">
+                <span class="text-zinc-300 font-bold">Studio:</span>
                 <span class="font-black text-white text-right">Diablo Tattoo &amp; Piercing Weimar</span>
               </div>
-              <div class="flex justify-between items-start gap-2">
-                <span class="font-bold uppercase text-zinc-400 shrink-0">Service:</span>
-                <span class="font-bold text-white text-right">Walk-In &amp; Termine n. Vereinbarung</span>
+              <div class="flex justify-between gap-2">
+                <span class="text-zinc-300 font-bold">Service:</span>
+                <span class="text-white text-right font-semibold">Walk-In &amp; Termine n. Vereinbarung</span>
               </div>
-              <div class="flex justify-between items-start gap-2">
-                <span class="font-bold uppercase text-zinc-400 shrink-0">Prämie:</span>
-                <span class="font-black text-red-500 text-right">1 Gratis Piercing (nach 5 Stempeln)</span>
+              <div class="flex justify-between gap-2">
+                <span class="text-zinc-300 font-bold">Prämie:</span>
+                <span class="text-white text-right font-semibold">1 Gratis Piercing (nach 5 Stempeln)</span>
               </div>
             </div>
 
             <!-- Three Uniform Instagram Buttons with Original Colored Instagram Gradient Icons -->
             <div class="space-y-2">
-              <p class="text-[11px] font-black uppercase tracking-wider text-red-500">Folge unserem Team auf Instagram</p>
+              <p class="text-[11px] font-black uppercase tracking-wider text-zinc-200">Folge unserem Team auf Instagram</p>
 
-              <a href="https://www.instagram.com/diablotattooweimar" target="_blank" rel="noopener" class="flex items-center justify-start gap-3 w-full py-2.5 px-3.5 rounded-2xl bg-neutral-900 hover:bg-neutral-800 border-2 border-white text-xs font-extrabold text-white transition active:translate-y-0.5">
-                <span class="w-6 h-6 rounded-lg bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 flex items-center justify-center shrink-0">
-                  <svg class="w-3.5 h-3.5 text-white fill-current" viewBox="0 0 24 24" aria-hidden="true">
+              <a href="https://www.instagram.com/diablotattooweimar" target="_blank" rel="noopener" class="flex items-center justify-start gap-3 w-full py-2.5 px-3.5 rounded-xl bg-black hover:bg-zinc-900 border-2 border-white text-xs font-black text-white transition active:scale-95">
+                <span class="w-5 h-5 rounded-lg bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 flex items-center justify-center shrink-0 shadow">
+                  <svg class="w-3 h-3 text-white fill-current" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
                   </svg>
                 </span>
-                <span class="truncate min-w-0">Diablo Tattoo &amp; Piercing (@diablotattooweimar)</span>
+                <span class="truncate">Diablo Tattoo &amp; Piercing (@diablotattooweimar)</span>
               </a>
 
-              <a href="https://www.instagram.com/piercing_by_sven" target="_blank" rel="noopener" class="flex items-center justify-start gap-3 w-full py-2.5 px-3.5 rounded-2xl bg-neutral-900 hover:bg-neutral-800 border-2 border-white text-xs font-extrabold text-white transition active:translate-y-0.5">
-                <span class="w-6 h-6 rounded-lg bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 flex items-center justify-center shrink-0">
-                  <svg class="w-3.5 h-3.5 text-white fill-current" viewBox="0 0 24 24" aria-hidden="true">
+              <a href="https://www.instagram.com/piercing_by_sven" target="_blank" rel="noopener" class="flex items-center justify-start gap-3 w-full py-2.5 px-3.5 rounded-xl bg-black hover:bg-zinc-900 border-2 border-white text-xs font-black text-white transition active:scale-95">
+                <span class="w-5 h-5 rounded-lg bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 flex items-center justify-center shrink-0 shadow">
+                  <svg class="w-3 h-3 text-white fill-current" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
                   </svg>
                 </span>
-                <span class="truncate min-w-0">Sven Haufe (@piercing_by_sven)</span>
+                <span class="truncate">Sven Haufe (@piercing_by_sven)</span>
               </a>
 
-              <a href="https://www.instagram.com/derpiercingknecht" target="_blank" rel="noopener" class="flex items-center justify-start gap-3 w-full py-2.5 px-3.5 rounded-2xl bg-neutral-900 hover:bg-neutral-800 border-2 border-white text-xs font-extrabold text-white transition active:translate-y-0.5">
-                <span class="w-6 h-6 rounded-lg bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 flex items-center justify-center shrink-0">
-                  <svg class="w-3.5 h-3.5 text-white fill-current" viewBox="0 0 24 24" aria-hidden="true">
+              <a href="https://www.instagram.com/derpiercingknecht" target="_blank" rel="noopener" class="flex items-center justify-start gap-3 w-full py-2.5 px-3.5 rounded-xl bg-black hover:bg-zinc-900 border-2 border-white text-xs font-black text-white transition active:scale-95">
+                <span class="w-5 h-5 rounded-lg bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 flex items-center justify-center shrink-0 shadow">
+                  <svg class="w-3 h-3 text-white fill-current" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
                   </svg>
                 </span>
-                <span class="truncate min-w-0">Leon Apel (@derpiercingknecht)</span>
+                <span class="truncate">Leon Apel (@derpiercingknecht)</span>
               </a>
             </div>
           </div>
@@ -262,78 +220,72 @@
       </div>
     </div>
 
-    <!-- Single Bold Flip Button Below Card -->
-    <button id="flipCardBtn" onclick="flipCard()" class="w-full py-3.5 rounded-2xl bg-white hover:bg-zinc-200 border-2 border-white text-xs font-black uppercase tracking-wider text-black transition active:translate-y-0.5">
+    <!-- Single Flip Button Below Card -->
+    <button id="flipCardBtn" onclick="flipCard()" class="w-full py-3.5 rounded-2xl bg-zinc-950 hover:bg-zinc-900 border-2 border-white text-xs font-black uppercase tracking-wider text-white transition active:scale-95 shadow-lg">
       Karte wenden (QR-Code / Team) ↺
     </button>
 
-    <!-- High-Contrast Action Buttons -->
+    <!-- Prominent Google Review Button & Save App Button -->
     <div class="flex flex-col gap-2.5">
-      <a id="googleReviewBtn" href="https://www.google.com/search?q=Diablo+Tattoo+und+Piercing+Weimar+Bewertungen" target="_blank" rel="noopener" onclick="markGoogleClicked()" class="flex items-center justify-center gap-2 w-full py-4 px-4 rounded-2xl bg-red-600 hover:bg-red-500 border-2 border-white text-xs font-black uppercase tracking-wider text-white transition active:translate-y-0.5">
+      <a href="https://www.google.com/search?q=Diablo+Tattoo+und+Piercing+Weimar+Bewertungen" target="_blank" rel="noopener" onclick="markGoogleClicked()" class="flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-2xl bg-red-600 hover:bg-red-500 border-2 border-white text-xs font-black uppercase tracking-wider text-white shadow-xl transition active:scale-95">
         <span>⭐</span>
         <span>Google bewerten (+1 Extra-Stempel)</span>
       </a>
-      <div id="googleReviewCompletedBadge" class="hidden flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-2xl bg-neutral-900 border-2 border-emerald-500 text-xs font-extrabold text-emerald-400 select-none cursor-not-allowed">
-        <span>✓</span>
-        <span>Google-Bonus bereits eingelöst (einmalig)</span>
-      </div>
-      <button onclick="openInstallModal()" class="flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-2xl bg-neutral-900 hover:bg-neutral-800 border-2 border-zinc-600 text-xs font-extrabold uppercase tracking-wider text-white transition active:translate-y-0.5">
+      <button onclick="openInstallModal()" class="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-2xl bg-zinc-950 hover:bg-zinc-900 border-2 border-white/80 text-xs font-extrabold text-white transition active:scale-95">
         <span>📲</span>
-        <span>Als App speichern</span>
+        <span>Als App speichern / Karte laden</span>
       </button>
     </div>
 
-    <!-- Footer (ONLY place mentioning 'Tattoos ausgeschlossen') -->
-    <footer class="mt-2 text-center text-[11px] text-zinc-400 space-y-1.5">
-      <p class="font-bold text-zinc-300">Diablo Tattoo &amp; Piercing Weimar · Erfurter Str. 22, 99423 Weimar</p>
-      <p class="text-[10px] text-zinc-500 flex items-center justify-center gap-1.5">
+    <!-- Footer with single exclusion note & lock -->
+    <footer class="mt-2 text-center text-[11px] text-zinc-300 space-y-1.5 font-semibold">
+      <p>Diablo Tattoo &amp; Piercing Weimar · Erfurter Str. 22, 99423 Weimar</p>
+      <p class="text-[10px] text-zinc-300 font-bold flex items-center justify-center gap-1.5">
         <span>Ausschließlich für Piercings · Tattoos ausgeschlossen.</span>
-        <button onclick="openPinModal()" aria-label="Studio Login" class="text-zinc-700 hover:text-zinc-400 transition p-1">🔒</button>
+        <button onclick="openPinModal()" aria-label="Studio Login" class="text-zinc-500 hover:text-white transition p-1">🔒</button>
       </p>
-      <div class="pt-1 flex items-center justify-center gap-3 text-[11px] font-bold text-zinc-400">
+      <div class="pt-1 flex items-center justify-center gap-3 text-[10px] text-zinc-300 font-bold">
         <button onclick="openImpressumModal()" class="underline hover:text-white transition">Impressum &amp; Datenschutz</button>
-        <span>·</span>
-        <button onclick="openConsentModal(true)" class="underline hover:text-white transition">News-Einstellungen</button>
       </div>
     </footer>
   </main>
 
   <!-- ADMIN / STUDIO CONTROL VIEW -->
   <section id="adminView" class="hidden w-full max-w-md mx-auto px-4 pb-10 flex-1 flex flex-col gap-4">
-    <div class="flex items-center justify-between bg-neutral-900 border-2 border-white rounded-2xl p-3">
+    <div class="flex items-center justify-between bg-zinc-950 border-2 border-white rounded-2xl p-3">
       <div>
-        <span class="text-[10px] font-black text-red-500 uppercase tracking-wider">Diensthandy-Modus</span>
-        <h2 class="text-sm font-black uppercase text-white">Diablo Piercing Kontrolle</h2>
+        <span class="text-xs font-black text-red-500 uppercase tracking-wider">Diensthandy-Modus</span>
+        <h2 class="text-sm font-black text-white">Diablo Piercing Kontrolle</h2>
       </div>
-      <button onclick="exitAdminMode()" class="px-3 py-1.5 rounded-xl bg-white text-black text-xs font-black uppercase">
+      <button onclick="exitAdminMode()" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-white/40 text-xs font-bold text-white">
         Schließen ✕
       </button>
     </div>
 
     <!-- Admin Tabs -->
-    <div class="grid grid-cols-4 gap-1.5 bg-neutral-900 p-1.5 rounded-2xl border-2 border-zinc-700 text-xs font-extrabold">
+    <div class="grid grid-cols-4 gap-1.5 bg-zinc-950 p-1.5 rounded-2xl border-2 border-white/80 text-xs font-black">
       <button onclick="switchAdminTab('scan')" id="tab-scan" class="py-2 rounded-xl bg-red-600 text-white transition">📷 Scan</button>
-      <button onclick="switchAdminTab('customers')" id="tab-customers" class="py-2 rounded-xl text-zinc-400 hover:text-white transition">👥 Kunden</button>
-      <button onclick="switchAdminTab('news')" id="tab-news" class="py-2 rounded-xl text-zinc-400 hover:text-white transition">📢 News</button>
-      <button onclick="switchAdminTab('counter')" id="tab-counter" class="py-2 rounded-xl text-zinc-400 hover:text-white transition">🪧 Tresen</button>
+      <button onclick="switchAdminTab('customers')" id="tab-customers" class="py-2 rounded-xl text-zinc-300 hover:text-white transition">👥 Kunden</button>
+      <button onclick="switchAdminTab('news')" id="tab-news" class="py-2 rounded-xl text-zinc-300 hover:text-white transition">📢 News</button>
+      <button onclick="switchAdminTab('counter')" id="tab-counter" class="py-2 rounded-xl text-zinc-300 hover:text-white transition">🪧 Tresen</button>
     </div>
 
     <!-- TAB 1: SCAN & STAMP -->
     <div id="panel-scan" class="space-y-4">
-      <div class="rounded-2xl bg-neutral-900 border-2 border-zinc-700 p-4">
+      <div class="rounded-2xl bg-zinc-950 border-2 border-white/80 p-4">
         <div class="flex items-center justify-between mb-3">
-          <span class="text-xs font-black uppercase text-white">Kunden-QR-Code scannen</span>
+          <span class="text-xs font-black text-white">Kunden-QR-Code scannen</span>
           <button id="startScannerBtn" onclick="toggleQrScanner()" class="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 border border-white text-xs font-black text-white transition">
             Kamera starten
           </button>
         </div>
-        <div id="qrReader" class="w-full rounded-xl overflow-hidden bg-black"></div>
+        <div id="qrReader" class="w-full rounded-xl overflow-hidden bg-black border border-zinc-800"></div>
 
         <div class="mt-3 pt-3 border-t border-zinc-800">
-          <label class="text-[11px] font-bold text-zinc-300 block mb-1.5">Oder Karten-ID manuell eingeben:</label>
+          <label class="text-[11px] text-zinc-300 font-bold block mb-1.5">Oder Karten-ID manuell eingeben:</label>
           <div class="flex gap-2">
-            <input id="manualCardInput" type="text" placeholder="z. B. DTP-4821" class="flex-1 bg-black border-2 border-zinc-700 rounded-xl px-3 py-2 text-xs font-bold text-white uppercase focus:outline-none focus:border-red-500" />
-            <button onclick="loadCardForAdmin(document.getElementById('manualCardInput').value.trim().toUpperCase())" class="px-4 py-2 rounded-xl bg-white text-xs font-black uppercase text-black">
+            <input id="manualCardInput" type="text" placeholder="z. B. DTP-4821" class="flex-1 bg-black border-2 border-white/70 rounded-xl px-3 py-2 text-xs text-white uppercase focus:outline-none focus:border-red-500 font-mono font-bold" />
+            <button onclick="loadCardForAdmin(document.getElementById('manualCardInput').value.trim().toUpperCase())" class="px-4 py-2 rounded-xl bg-white text-black hover:bg-zinc-200 text-xs font-black">
               Laden
             </button>
           </div>
@@ -341,31 +293,31 @@
       </div>
 
       <!-- Selected Customer Card Control -->
-      <div id="adminSelectedCardBox" class="hidden rounded-2xl bg-neutral-900 border-2 border-red-600 p-4 space-y-4">
+      <div id="adminSelectedCardBox" class="hidden rounded-2xl bg-zinc-950 border-2 border-red-500 p-4 space-y-4">
         <div class="flex items-center justify-between">
           <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Aktive Kundenkarte</span>
-            <h3 id="adminCardTitle" class="text-lg font-black text-white font-mono">DTP-0000</h3>
+            <span class="text-[10px] uppercase tracking-wider text-zinc-300 font-bold">Aktive Kundenkarte</span>
+            <h3 id="adminCardTitle" class="text-base font-black text-white font-mono">DTP-0000</h3>
           </div>
-          <span id="adminCardStampsBadge" class="px-3 py-1 rounded-lg bg-red-600 text-white text-xs font-black">0 / 5 Stempel</span>
+          <span id="adminCardStampsBadge" class="px-3 py-1 rounded-full bg-red-600 border border-white text-white text-xs font-black">0 / 5 Stempel</span>
         </div>
 
         <div class="grid grid-cols-2 gap-2">
-          <button onclick="adminAddStamp(1)" class="py-3 px-3 rounded-xl bg-red-600 hover:bg-red-500 border-2 border-white text-xs font-black uppercase text-white transition active:translate-y-0.5">
+          <button onclick="adminAddStamp(1)" class="py-3 px-3 rounded-xl bg-red-600 hover:bg-red-500 border-2 border-white text-xs font-black text-white shadow-lg transition active:scale-95 uppercase tracking-wider">
             +1 Piercing-Stempel
           </button>
-          <button onclick="adminAddStamp(-1)" class="py-3 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 border-2 border-zinc-600 text-xs font-extrabold text-zinc-200 transition active:translate-y-0.5">
+          <button onclick="adminAddStamp(-1)" class="py-3 px-3 rounded-xl bg-black hover:bg-zinc-900 border-2 border-zinc-600 text-xs font-bold text-white transition active:scale-95">
             -1 Korrektur
           </button>
         </div>
 
         <div class="pt-2 border-t border-zinc-800 space-y-2">
-          <button id="adminGoogleBonusBtn" onclick="adminGrantGoogleBonus()" class="w-full py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 border-2 border-white text-xs font-black text-black transition">
+          <button id="adminGoogleBonusBtn" onclick="adminGrantGoogleBonus()" class="w-full py-2.5 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border-2 border-amber-400 text-xs font-black text-amber-300 transition">
             ⭐ Google-Bewertung bestätigen (+1 Bonus-Stempel)
           </button>
 
           <div id="adminRedeemBox" class="hidden pt-2">
-            <button onclick="adminRedeemReward('1 Gratis Piercing')" class="w-full py-3.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 border-2 border-white text-xs font-black uppercase text-black transition">
+            <button onclick="adminRedeemReward('1 Gratis Piercing')" class="w-full py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 border-2 border-white text-xs font-black text-white transition shadow-lg uppercase tracking-wider">
               🎁 1 Gratis Piercing einlösen
             </button>
           </div>
@@ -374,22 +326,22 @@
     </div>
 
     <!-- TAB 2: ALL CUSTOMERS -->
-    <div id="panel-customers" class="hidden rounded-2xl bg-neutral-900 border-2 border-zinc-700 p-4 space-y-3">
+    <div id="panel-customers" class="hidden rounded-2xl bg-zinc-950 border-2 border-white/80 p-4 space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="text-xs font-black uppercase tracking-wider text-white">Registrierte Karten</h3>
-        <span id="totalCustomersCount" class="text-xs font-black text-red-500">0 Karten</span>
+        <h3 class="text-xs font-black uppercase tracking-wider text-zinc-200">Registrierte Karten</h3>
+        <span id="totalCustomersCount" class="text-xs font-black text-white">0 Karten</span>
       </div>
       <div id="customersList" class="space-y-2 max-h-80 overflow-y-auto">
-        <p class="text-xs text-zinc-400">Lade Kundenkarten...</p>
+        <p class="text-xs text-zinc-300">Lade Kundenkarten...</p>
       </div>
     </div>
 
     <!-- TAB 3: BROADCAST NEWS -->
-    <div id="panel-news" class="hidden rounded-2xl bg-neutral-900 border-2 border-zinc-700 p-4 space-y-3">
-      <h3 class="text-xs font-black uppercase tracking-wider text-white">Live-Nachricht an alle Kundenkarten</h3>
+    <div id="panel-news" class="hidden rounded-2xl bg-zinc-950 border-2 border-white/80 p-4 space-y-3">
+      <h3 class="text-xs font-black uppercase tracking-wider text-zinc-200">Live-Nachricht an alle Kundenkarten</h3>
       <div>
-        <label class="text-[11px] font-bold text-zinc-300 block mb-1">Kategorie</label>
-        <select id="newsTagInput" class="w-full bg-black border-2 border-zinc-700 rounded-xl px-3 py-2 text-xs font-bold text-white">
+        <label class="text-[11px] text-zinc-300 block mb-1 font-bold">Kategorie</label>
+        <select id="newsTagInput" class="w-full bg-black border-2 border-white/70 rounded-xl px-3 py-2 text-xs text-white font-bold">
           <option value="Walk-In Piercing">Walk-In Piercing</option>
           <option value="Freie Termine">Freie Termine</option>
           <option value="Neuer Schmuck">Neuer Schmuck</option>
@@ -397,40 +349,40 @@
         </select>
       </div>
       <div>
-        <label class="text-[11px] font-bold text-zinc-300 block mb-1">Nachrichtentext</label>
-        <textarea id="newsTextInput" rows="3" placeholder="z. B. Heute noch spontane Walk-In Slots für Piercings frei! Kommt vorbei in der Erfurter Str. 22." class="w-full bg-black border-2 border-zinc-700 rounded-xl px-3 py-2 text-xs font-semibold text-white focus:outline-none focus:border-red-500"></textarea>
+        <label class="text-[11px] text-zinc-300 block mb-1 font-bold">Nachrichtentext</label>
+        <textarea id="newsTextInput" rows="3" placeholder="z. B. Heute noch spontane Walk-In Slots für Piercings frei! Kommt vorbei in der Erfurter Str. 22." class="w-full bg-black border-2 border-white/70 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-red-500"></textarea>
       </div>
       <div class="flex gap-2">
-        <button onclick="publishNews()" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 border-2 border-white text-xs font-black uppercase text-white transition">
+        <button onclick="publishNews()" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 border border-white text-xs font-black text-white transition">
           Veröffentlichen
         </button>
-        <button onclick="clearNews()" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border-2 border-zinc-600 text-xs font-extrabold text-zinc-200 transition">
+        <button onclick="clearNews()" class="px-4 py-2.5 rounded-xl bg-black hover:bg-zinc-900 border border-zinc-600 text-xs font-bold text-white transition">
           Löschen
         </button>
       </div>
     </div>
 
     <!-- TAB 4: COUNTER QR & PIN -->
-    <div id="panel-counter" class="hidden rounded-2xl bg-neutral-900 border-2 border-zinc-700 p-4 space-y-4">
+    <div id="panel-counter" class="hidden rounded-2xl bg-zinc-950 border-2 border-white/80 p-4 space-y-4">
       <div class="text-center">
         <h3 class="text-xs font-black uppercase tracking-wider text-white">Tresen-QR-Code für neue Kunden</h3>
-        <p class="text-[11px] font-semibold text-zinc-400 mt-1">Diesen Code herunterladen, ausdrucken und am Empfang auslegen</p>
-        <div class="mt-3 inline-block bg-white p-4 rounded-2xl border-2 border-red-600">
+        <p class="text-[11px] text-zinc-300 mt-1 font-medium">Diesen Code herunterladen, ausdrucken und am Empfang auslegen</p>
+        <div class="mt-3 inline-block bg-white p-4 rounded-2xl shadow-xl border-2 border-white">
           <div id="counterQrCode"></div>
         </div>
         <div class="mt-3">
-          <button onclick="downloadCounterQr()" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 border-2 border-white text-xs font-black uppercase text-white transition active:translate-y-0.5">
+          <button onclick="downloadCounterQr()" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 border border-white text-xs font-black text-white shadow transition active:scale-95">
             ⬇️ Tresen-QR als Bild herunterladen
           </button>
         </div>
-        <p id="currentAppUrl" class="text-[10px] text-zinc-400 mt-2 break-all"></p>
+        <p id="currentAppUrl" class="text-[10px] text-zinc-300 mt-2 break-all font-mono"></p>
       </div>
 
       <div class="pt-4 border-t border-zinc-800">
-        <label class="text-xs font-black uppercase text-white block mb-1.5">Studio-Code ändern (mind. 6 Stellen)</label>
+        <label class="text-xs font-black text-white block mb-1.5">Studio-Code ändern (mind. 6 Stellen)</label>
         <div class="flex gap-2">
-          <input id="newPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="Neuer 6-stelliger Code" class="flex-1 bg-black border-2 border-zinc-700 rounded-xl px-3 py-2 text-xs font-bold text-white" />
-          <button onclick="updateStudioPin()" class="px-4 py-2 rounded-xl bg-white text-xs font-black uppercase text-black">
+          <input id="newPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="Neuer 6-stelliger Code" class="flex-1 bg-black border-2 border-white/70 rounded-xl px-3 py-2 text-xs text-white font-mono" />
+          <button onclick="updateStudioPin()" class="px-4 py-2 rounded-xl bg-white text-black hover:bg-zinc-200 text-xs font-black">
             Speichern
           </button>
         </div>
@@ -438,105 +390,121 @@
     </div>
   </section>
 
-  <!-- PRIVACY & NEWS CONSENT MODAL (Shown once on first start, re-openable via top-right settings button) -->
-  <div id="consentModal" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
-    <div class="w-full max-w-sm rounded-3xl bg-neutral-950 border-2 border-white p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+  <!-- PRIVACY & STUDIO-NEWS OPT-IN MODAL -->
+  <div id="consentModal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-zinc-950 border-2 border-white p-6 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-red-600 border border-white flex items-center justify-center font-black text-xs text-white">DTP</div>
-          <h3 class="text-base font-black uppercase text-white">Datenschutz &amp; News</h3>
+          <div class="w-8 h-8 rounded-xl bg-red-600 border-2 border-white flex items-center justify-center font-black text-xs text-white">DTP</div>
+          <h3 class="text-base font-black text-white">Datenschutz &amp; Einstellungen</h3>
         </div>
-        <button id="closeConsentXBtn" onclick="closeConsentModal()" class="hidden text-white hover:text-red-500 text-base font-black p-1">✕</button>
+        <button onclick="closeConsentModal()" class="text-zinc-300 hover:text-white text-sm font-black">✕</button>
       </div>
+      
+      <p class="text-xs text-zinc-200 leading-relaxed font-medium">
+        Deine digitale Piercing-Karte speichert deine anonyme Karten-ID (<span class="font-mono text-white font-black">DTP-XXXX</span>) sowie deinen Stempelstand lokal und in unserer Studio-Cloud (Firebase), damit deine Stempel dauerhaft gesichert sind.
+      </p>
 
-      <div class="space-y-2.5 text-xs text-zinc-200 leading-relaxed">
-        <p>
-          <strong class="text-white">Datenschutzerklärung:</strong> Deine digitale Stempelkarte speichert ausschließlich eine anonyme Karten-ID (<span class="font-mono font-bold text-red-400">DTP-XXXX</span>) und deinen Stempelstand lokal auf deinem Gerät sowie verschlüsselt in unserer Studio-Cloud (Google Firebase Firestore), damit deine Stempel nicht verloren gehen. Es werden keine Klarnamen, E-Mail-Adressen oder Telefonnummern erhoben.
-        </p>
-      </div>
-
-      <!-- Interactive Toggle for News & Pop-up Messages -->
-      <div class="p-3.5 rounded-2xl bg-neutral-900 border-2 border-zinc-700 space-y-2">
-        <label class="flex items-start justify-between gap-3 cursor-pointer select-none">
-          <div class="space-y-0.5">
-            <span class="text-xs font-black text-white block">📢 Studio-News &amp; Pop-up-Nachrichten</span>
-            <span class="text-[11px] text-zinc-300 block leading-snug">Erhalte direkte Hinweise zu freien Walk-In Piercing-Slots, Aktionen und neuem Schmuck in der Karte.</span>
+      <!-- Auswahloption / Toggle für Studio-News -->
+      <div class="p-3.5 rounded-2xl bg-black border-2 border-white/80 space-y-2.5">
+        <label for="newsOptInCheckbox" class="flex items-start gap-3 cursor-pointer select-none">
+          <input id="newsOptInCheckbox" type="checkbox" checked class="mt-0.5 w-5 h-5 accent-red-600 rounded border-2 border-white cursor-pointer shrink-0" />
+          <div class="text-xs">
+            <span class="font-black text-white block">📢 Studio-News &amp; Walk-In Infos empfangen</span>
+            <span class="text-[11px] text-zinc-300 leading-snug block mt-0.5">
+              Optional: Zeige mir aktuelle Hinweise zu freien Walk-In Piercing-Slots und neuem Schmuck direkt auf der Karte an.
+            </span>
           </div>
-          <input id="newsConsentCheckbox" type="checkbox" checked class="mt-1 w-5 h-5 rounded accent-red-600 cursor-pointer shrink-0" />
         </label>
       </div>
 
-      <p class="text-[10px] font-semibold text-zinc-400 leading-snug">
-        Du kannst diese Einwilligung jederzeit oben rechts über das Einstellungs-Symbol (⚙️) ändern oder widerrufen.
-      </p>
-
-      <button onclick="saveConsentSettings()" class="w-full py-3.5 rounded-2xl bg-red-600 hover:bg-red-500 border-2 border-white text-xs font-black uppercase tracking-wider text-white transition active:translate-y-0.5">
-        Bestätigen &amp; speichern
-      </button>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button onclick="savePrivacySettings(false)" class="py-3 rounded-2xl bg-black hover:bg-zinc-900 border-2 border-zinc-500 text-xs font-extrabold text-zinc-200 transition active:scale-95">
+          Nur Karte (ohne News)
+        </button>
+        <button onclick="savePrivacySettings(true)" class="py-3 rounded-2xl bg-red-600 hover:bg-red-500 border-2 border-white text-xs font-black text-white shadow-lg transition active:scale-95">
+          Auswahl speichern
+        </button>
+      </div>
     </div>
   </div>
 
   <!-- IMPRESSUM & DATENSCHUTZ MODAL -->
-  <div id="impressumModal" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
-    <div class="w-full max-w-sm rounded-3xl bg-neutral-950 border-2 border-white p-6 space-y-4 max-h-[85vh] overflow-y-auto">
+  <div id="impressumModal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-zinc-950 border-2 border-white p-6 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-black uppercase text-white">Impressum &amp; Datenschutz</h3>
-        <button onclick="closeImpressumModal()" class="text-white hover:text-red-500 text-base font-black">✕</button>
+        <h3 class="text-base font-black text-white">Impressum &amp; Datenschutz</h3>
+        <button onclick="closeImpressumModal()" class="text-zinc-300 hover:text-white text-sm font-black">✕</button>
       </div>
-      <div class="space-y-3 text-xs text-zinc-200 leading-relaxed">
+      <div class="space-y-3 text-xs text-zinc-200 leading-relaxed font-medium">
         <div>
-          <p class="font-black uppercase text-white">Angaben gemäß § 5 TMG</p>
+          <p class="font-black text-white">Angaben gemäß § 5 TMG</p>
           <p>Diablo Tattoo &amp; Piercing Weimar<br />Erfurter Str. 22<br />99423 Weimar</p>
         </div>
         <div>
-          <p class="font-black uppercase text-white">Teilnahmebedingungen Treuekarte</p>
-          <p>Das digitale Treueprogramm gilt ausschließlich für Piercing-Dienstleistungen bei Diablo Tattoo &amp; Piercing Weimar. Nach 5 gesammelten Piercing-Stempeln erhältst du <strong class="text-red-400">1 Gratis Piercing</strong> (gültig 1 Jahr ab Ausstellung, keine Barauszahlung).</p>
+          <p class="font-black text-white">Teilnahmebedingungen Treuekarte</p>
+          <p>Das digitale Treueprogramm gilt ausschließlich für Piercing-Dienstleistungen bei Diablo Tattoo &amp; Piercing Weimar (Tattoos ausgeschlossen). Nach 5 gesammelten Piercing-Stempeln erhältst du <strong>1 Gratis Piercing</strong> (gültig 1 Jahr ab Ausstellung, keine Barauszahlung).</p>
         </div>
         <div>
-          <p class="font-black uppercase text-white">Datenschutzhinweis</p>
-          <p>Es werden keine Klarnamen, E-Mail-Adressen oder Telefonnummern erhoben. Die Zuordnung erfolgt ausschließlich über eine zufällig generierte Kartennummer (<span class="font-mono text-red-400">DTP-XXXX</span>) in deinem Browser sowie in Google Firebase Firestore zur Synchronisation des Stempelstands.</p>
+          <p class="font-black text-white">Datenschutzhinweis</p>
+          <p>Es werden keine Klarnamen, E-Mail-Adressen oder Telefonnummern erhoben. Die Zuordnung erfolgt ausschließlich über eine zufällig generierte Kartennummer (<span class="font-mono font-bold text-white">DTP-XXXX</span>) in deinem Browser sowie in Google Firebase Firestore zur Synchronisation des Stempelstands. Studio-News sind optional und jederzeit über ⚙️ anpassbar.</p>
         </div>
       </div>
-      <button onclick="closeImpressumModal()" class="w-full py-3 rounded-xl bg-white text-xs font-black uppercase text-black">Schließen</button>
+      <button onclick="closeImpressumModal()" class="w-full py-2.5 rounded-xl bg-white text-black hover:bg-zinc-200 text-xs font-black">Schließen</button>
     </div>
   </div>
 
   <!-- PIN MODAL -->
-  <div id="pinModal" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
-    <div class="w-full max-w-xs rounded-3xl bg-neutral-950 border-2 border-white p-6 space-y-4">
+  <div id="pinModal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xs rounded-3xl bg-zinc-950 border-2 border-white p-6 space-y-4 shadow-2xl">
       <div class="text-center">
-        <h3 class="text-base font-black uppercase text-white">Studio-Kontrolle</h3>
-        <p class="text-xs font-semibold text-zinc-400 mt-1">Bitte 6-stelligen Studio-Code eingeben</p>
+        <h3 class="text-base font-black text-white">Studio-Kontrolle</h3>
+        <p class="text-xs text-zinc-300 mt-1 font-medium">Bitte 6-stelligen Studio-Code eingeben</p>
       </div>
-      <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••••" onkeydown="if(event.key==='Enter') verifyPin()" class="w-full text-center tracking-[0.4em] text-lg font-black bg-black border-2 border-zinc-600 rounded-2xl py-3 text-white focus:outline-none focus:border-red-600" />
-      <p id="pinError" class="hidden text-center text-xs text-red-500 font-extrabold">Falscher Code</p>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••••" onkeydown="if(event.key==='Enter') verifyPin()" class="w-full text-center tracking-[0.4em] text-lg font-black bg-black border-2 border-white rounded-2xl py-3 text-white focus:outline-none focus:border-red-500" />
+      <p id="pinError" class="hidden text-center text-xs text-red-500 font-black">Falscher Code</p>
       <div class="grid grid-cols-2 gap-2">
-        <button onclick="closePinModal()" class="py-2.5 rounded-xl bg-zinc-800 border border-zinc-600 text-xs font-extrabold text-zinc-200">Abbrechen</button>
-        <button onclick="verifyPin()" class="py-2.5 rounded-xl bg-red-600 border border-white text-xs font-black uppercase text-white">Entsperren</button>
+        <button onclick="closePinModal()" class="py-2.5 rounded-xl bg-zinc-900 border border-zinc-600 text-xs font-bold text-white">Abbrechen</button>
+        <button onclick="verifyPin()" class="py-2.5 rounded-xl bg-red-600 border border-white text-xs font-black text-white">Entsperren</button>
       </div>
     </div>
   </div>
 
-  <!-- INSTALL MODAL -->
-  <div id="installModal" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
-    <div class="w-full max-w-sm rounded-3xl bg-neutral-950 border-2 border-white p-6 space-y-4">
-      <h3 class="text-base font-black uppercase text-white">Karte als App speichern</h3>
-      <div class="space-y-3 text-xs text-zinc-200 leading-relaxed">
-        <div class="p-3 rounded-2xl bg-neutral-900 border-2 border-zinc-700">
+  <!-- INSTALL & CARD RESTORE MODAL -->
+  <div id="installModal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-zinc-950 border-2 border-white p-6 space-y-4 shadow-2xl max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-white">Als App speichern &amp; Karte laden</h3>
+        <button onclick="closeInstallModal()" class="text-zinc-300 hover:text-white text-sm font-black">✕</button>
+      </div>
+      <div class="space-y-3 text-xs text-zinc-200 leading-relaxed font-medium">
+        <div class="p-3 rounded-2xl bg-black border-2 border-white/70">
           <p class="font-black text-white mb-1">🍎 iPhone (Safari)</p>
-          <p>Tippe unten auf das <strong>Teilen-Symbol</strong> (Viereck mit Pfeil nach oben) und wähle <strong>„Zum Home-Bildschirm“</strong>.</p>
+          <p>Tippe unten auf das <strong>Teilen-Symbol</strong> (Viereck mit Pfeil nach oben) und wähle <strong>„Zum Home-Bildschirm“</strong>. Deine Karten-ID (<span id="modalCardIdHint1" class="font-mono font-bold text-white"></span>) wird automatisch mitgespeichert.</p>
         </div>
-        <div class="p-3 rounded-2xl bg-neutral-900 border-2 border-zinc-700">
+        <div class="p-3 rounded-2xl bg-black border-2 border-white/70">
           <p class="font-black text-white mb-1">🤖 Android (Chrome)</p>
           <p>Tippe oben rechts auf das <strong>Drei-Punkte-Menü</strong> und wähle <strong>„Zum Startbildschirm hinzufügen“</strong>.</p>
         </div>
+
+        <!-- Karten-Wiederherstellung für Kunden mit älterer ID -->
+        <div class="p-3 rounded-2xl bg-black border-2 border-red-500 space-y-2">
+          <p class="font-black text-white">🔄 Bestehende Karte wiederherstellen</p>
+          <p class="text-[11px] text-zinc-300">Falls du deine Stempel auf einer älteren Kartennummer gespeichert hast, gib sie hier ein:</p>
+          <div class="flex gap-2">
+            <input id="restoreCardInput" type="text" placeholder="z. B. DTP-4821" class="flex-1 bg-zinc-950 border-2 border-white rounded-xl px-3 py-2 text-xs text-white uppercase font-mono font-bold focus:outline-none focus:border-red-500" />
+            <button onclick="restoreCardById(document.getElementById('restoreCardInput').value)" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 border border-white text-xs font-black text-white transition">
+              Laden
+            </button>
+          </div>
+        </div>
       </div>
-      <button onclick="closeInstallModal()" class="w-full py-3 rounded-xl bg-red-600 border-2 border-white text-xs font-black uppercase text-white">Verstanden</button>
+      <button onclick="closeInstallModal()" class="w-full py-2.5 rounded-xl bg-white text-black hover:bg-zinc-200 text-xs font-black uppercase tracking-wider">Schließen</button>
     </div>
   </div>
 
-  <!-- High-Contrast Toast Notification -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-white border-2 border-red-600 text-xs font-black text-black shadow-xl"></div>
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-zinc-950 border-2 border-white text-xs font-black text-white shadow-2xl"></div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -565,14 +533,25 @@
     let isCardFlipped = false;
     let logoTapCount = 0;
     let logoTapTimer = null;
-    let latestStudioNews = { newsTag: "Studio-Info", newsText: "", newsDate: "" };
+    let latestStudioNews = null;
 
+    // 1. STEMPELVERLUST-SCHUTZ: Karten-ID aus URL-Hash (#DTP-XXXX) oder LocalStorage laden und dauerhaft in URL verankern
+    const hashId = window.location.hash.replace("#", "").trim().toUpperCase();
     let myCardId = localStorage.getItem("dtp_piercing_card_id");
-    if (!myCardId) {
-      const randomNum = Math.floor(1000 + Math.random() * 9000);
-      myCardId = `DTP-${randomNum}`;
+
+    if (hashId.startsWith("DTP-") && hashId.length >= 8) {
+      myCardId = hashId;
       localStorage.setItem("dtp_piercing_card_id", myCardId);
+    } else {
+      if (!myCardId) {
+        const randomNum = Math.floor(1000 + Math.random() * 9000);
+        myCardId = `DTP-${randomNum}`;
+        localStorage.setItem("dtp_piercing_card_id", myCardId);
+      }
+      window.history.replaceState(null, "", `#${myCardId}`);
     }
+
+    document.getElementById("modalCardIdHint1").textContent = myCardId;
 
     let myCardData = JSON.parse(localStorage.getItem("dtp_piercing_card_data")) || {
       id: myCardId,
@@ -587,52 +566,14 @@
       [myCardId]: myCardData
     };
 
-    /* Dynamic Height Synchronization so neither Front nor Back ever has empty dead gaps */
-    window.syncFlipContainerHeight = () => {
-      const flipInner = document.getElementById("cardFlipInner");
-      const front = document.getElementById("cardFront");
-      const back = document.getElementById("cardBack");
-      if (!flipInner || !front || !back) return;
-      const activeFace = isCardFlipped ? back : front;
-      const targetHeight = activeFace.offsetHeight;
-      if (targetHeight > 0) {
-        flipInner.style.height = `${targetHeight}px`;
-      }
-    };
-
-    window.flipCard = () => {
-      const flipInner = document.getElementById("cardFlipInner");
-      isCardFlipped = !isCardFlipped;
-      flipInner.classList.toggle("is-flipped", isCardFlipped);
-      window.syncFlipContainerHeight();
-    };
-
-    if (typeof ResizeObserver !== "undefined") {
-      const cardResizeObserver = new ResizeObserver(() => {
-        window.syncFlipContainerHeight();
-      });
-      const frontEl = document.getElementById("cardFront");
-      const backEl = document.getElementById("cardBack");
-      if (frontEl) cardResizeObserver.observe(frontEl);
-      if (backEl) cardResizeObserver.observe(backEl);
-    }
-    window.addEventListener("resize", window.syncFlipContainerHeight);
-    window.addEventListener("load", window.syncFlipContainerHeight);
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => window.syncFlipContainerHeight());
+    // 2. DATENSCHUTZ & STUDIO-NEWS OPT-IN LOGIK
+    function isNewsAllowed() {
+      return localStorage.getItem("dtp_news_optin") === "true";
     }
 
-    function isNewsConsentGiven() {
-      const enabled = localStorage.getItem("dtp_news_enabled");
-      if (enabled !== null) return enabled === "true";
-      const optIn = localStorage.getItem("dtp_news_opt_in");
-      if (optIn !== null) return optIn === "true";
-      return true;
-    }
-
-    function applyNewsVisibility() {
+    function updateNewsBannerVisibility() {
       const banner = document.getElementById("newsBanner");
-      if (isNewsConsentGiven() && latestStudioNews.newsText && latestStudioNews.newsText.trim() !== "") {
+      if (isNewsAllowed() && latestStudioNews && latestStudioNews.newsText && latestStudioNews.newsText.trim() !== "") {
         document.getElementById("newsTag").textContent = latestStudioNews.newsTag || "Studio-Info";
         document.getElementById("newsText").textContent = latestStudioNews.newsText;
         document.getElementById("newsDate").textContent = latestStudioNews.newsDate || "";
@@ -642,36 +583,40 @@
       }
     }
 
-    window.openConsentModal = (allowClose = false) => {
-      document.getElementById("newsConsentCheckbox").checked = isNewsConsentGiven();
-      const closeBtn = document.getElementById("closeConsentXBtn");
-      if (allowClose && localStorage.getItem("dtp_privacy_accepted") === "true") {
-        closeBtn.classList.remove("hidden");
-      } else {
-        closeBtn.classList.add("hidden");
-      }
+    if (!localStorage.getItem("dtp_privacy_accepted")) {
+      document.getElementById("newsOptInCheckbox").checked = true;
+      document.getElementById("consentModal").classList.remove("hidden");
+    }
+
+    window.openConsentModal = () => {
+      const savedOptIn = localStorage.getItem("dtp_news_optin");
+      document.getElementById("newsOptInCheckbox").checked = savedOptIn !== "false";
       document.getElementById("consentModal").classList.remove("hidden");
     };
 
     window.closeConsentModal = () => {
-      if (localStorage.getItem("dtp_privacy_accepted") === "true") {
-        document.getElementById("consentModal").classList.add("hidden");
-      }
-    };
-
-    window.saveConsentSettings = () => {
-      const newsChecked = document.getElementById("newsConsentCheckbox").checked;
-      localStorage.setItem("dtp_privacy_accepted", "true");
-      localStorage.setItem("dtp_news_enabled", newsChecked ? "true" : "false");
-      localStorage.setItem("dtp_news_opt_in", newsChecked ? "true" : "false");
       document.getElementById("consentModal").classList.add("hidden");
-      applyNewsVisibility();
-      showToast(newsChecked ? "Einstellungen gespeichert (News aktiv)" : "Einstellungen gespeichert (News deaktiviert)");
     };
 
-    if (localStorage.getItem("dtp_privacy_accepted") !== "true") {
-      openConsentModal(false);
-    }
+    window.savePrivacySettings = (useCheckboxState) => {
+      const allowNews = useCheckboxState ? document.getElementById("newsOptInCheckbox").checked : false;
+      localStorage.setItem("dtp_privacy_accepted", "true");
+      localStorage.setItem("dtp_news_optin", allowNews ? "true" : "false");
+      document.getElementById("consentModal").classList.add("hidden");
+      updateNewsBannerVisibility();
+      showToast(allowNews ? "Einstellungen gespeichert (Studio-News aktiv)" : "Einstellungen gespeichert (Studio-News deaktiviert)");
+    };
+
+    window.restoreCardById = (inputId) => {
+      const clean = (inputId || "").trim().toUpperCase();
+      if (!clean.startsWith("DTP-") || clean.length < 8) {
+        return showToast("Ungültige Karten-ID (z. B. DTP-4821)");
+      }
+      localStorage.setItem("dtp_piercing_card_id", clean);
+      localStorage.removeItem("dtp_piercing_card_data");
+      window.location.hash = clean;
+      window.location.reload();
+    };
 
     window.handleLogoTap = () => {
       logoTapCount++;
@@ -695,11 +640,20 @@
       isCloudConnected = connected;
       const badge = document.getElementById("cloudStatusBadge");
       if (connected) {
-        badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-emerald-400 text-black";
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-black"></span> Cloud Live`;
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white border border-white";
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-white"></span> Cloud Live`;
       } else {
-        badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-zinc-800 text-zinc-300 border border-zinc-600";
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span> Lokal`;
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-zinc-900 text-zinc-300 border border-zinc-600";
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-zinc-400"></span> Lokal`;
+      }
+    }
+
+    // Automatische Höhenanpassung des 3D-Flip-Containers ohne Lücken
+    function syncFlipContainerHeight() {
+      const inner = document.getElementById("cardFlipInner");
+      const activeFace = isCardFlipped ? document.getElementById("cardBack") : document.getElementById("cardFront");
+      if (inner && activeFace) {
+        inner.style.height = `${activeFace.offsetHeight}px`;
       }
     }
 
@@ -714,29 +668,20 @@
       const remaining = Math.max(0, 5 - data.stamps);
       const rewardBadge = document.getElementById("rewardStatusBadge");
       if (data.stamps >= 5) {
-        rewardBadge.textContent = "🎉 PRÄMIE BEREIT!";
-        rewardBadge.className = "text-[11px] font-black uppercase text-emerald-700 shrink-0";
+        rewardBadge.textContent = "🎉 Prämie bereit!";
+        rewardBadge.className = "text-[11px] font-black text-emerald-400";
       } else {
         rewardBadge.textContent = `Noch ${remaining} Piercing${remaining === 1 ? "" : "s"}`;
-        rewardBadge.className = "text-[11px] font-black uppercase text-red-600 shrink-0";
+        rewardBadge.className = "text-[11px] font-extrabold text-white";
       }
 
       const googleStatus = document.getElementById("googleBonusStatus");
-      const googleBtn = document.getElementById("googleReviewBtn");
-      const googleCompletedBadge = document.getElementById("googleReviewCompletedBadge");
-
-      if (data.googleBonusGranted === true) {
-        googleStatus.innerHTML = `<span class="text-emerald-400 font-extrabold">⭐ Google-Bonus: Einmalig eingelöst</span>`;
-        if (googleBtn) googleBtn.classList.add("hidden");
-        if (googleCompletedBadge) googleCompletedBadge.classList.remove("hidden");
+      if (data.googleBonusGranted) {
+        googleStatus.innerHTML = `<span class="text-emerald-400 font-black">⭐ Google-Bonus erhalten (einmalig)</span>`;
+      } else if (data.googleClicked) {
+        googleStatus.innerHTML = `<span class="text-amber-300 font-extrabold">⭐ Bewertung angeklickt (im Studio bestätigen)</span>`;
       } else {
-        if (googleBtn) googleBtn.classList.remove("hidden");
-        if (googleCompletedBadge) googleCompletedBadge.classList.add("hidden");
-        if (data.googleClicked) {
-          googleStatus.innerHTML = `<span class="text-amber-400 font-extrabold">⭐ Bewertung angeklickt (im Studio bestätigen)</span>`;
-        } else {
-          googleStatus.textContent = "⭐ Google-Bewertung: +1 Extra-Stempel möglich";
-        }
+        googleStatus.textContent = "⭐ Google-Bewertung: +1 Extra-Stempel möglich";
       }
 
       const grid = document.getElementById("stampsGrid");
@@ -745,15 +690,14 @@
         const filled = i <= data.stamps;
         const div = document.createElement("div");
         div.className = filled
-          ? "aspect-square rounded-2xl stamp-active-bold flex flex-col items-center justify-center text-white font-black text-sm transition-transform"
-          : "aspect-square rounded-2xl bg-neutral-900 border-2 border-dashed border-zinc-600 flex flex-col items-center justify-center text-zinc-400 font-black text-sm";
+          ? "aspect-square rounded-2xl stamp-active-ultra flex flex-col items-center justify-center text-white font-black text-sm transition-all shadow-md"
+          : "aspect-square rounded-2xl bg-black border-2 border-dashed border-white/60 flex flex-col items-center justify-center text-white font-black text-xs";
         div.innerHTML = filled
-          ? `<span class="text-lg sm:text-xl leading-none">💀</span><span class="text-[10px] mt-1 font-black tracking-wider">#${i}</span>`
+          ? `<span class="text-base leading-none">💀</span><span class="text-[9px] mt-1 uppercase tracking-wider font-black">#${i}</span>`
           : `<span>${i}</span>`;
         grid.appendChild(div);
       }
-
-      requestAnimationFrame(() => window.syncFlipContainerHeight());
+      setTimeout(syncFlipContainerHeight, 50);
     }
 
     function generateQrCodes() {
@@ -762,12 +706,11 @@
       custQr.innerHTML = "";
       counterQr.innerHTML = "";
 
-      new QRCode(custQr, { text: myCardId, width: 150, height: 150, colorDark: "#000000", colorLight: "#ffffff" });
+      const personalUrl = `${LIVE_APP_URL}#${myCardId}`;
+      new QRCode(custQr, { text: personalUrl, width: 140, height: 140, colorDark: "#000000", colorLight: "#ffffff" });
 
       document.getElementById("currentAppUrl").textContent = LIVE_APP_URL;
       new QRCode(counterQr, { text: LIVE_APP_URL, width: 200, height: 200, colorDark: "#000000", colorLight: "#ffffff" });
-
-      requestAnimationFrame(() => window.syncFlipContainerHeight());
     }
 
     window.downloadCounterQr = () => {
@@ -792,7 +735,7 @@
       list.innerHTML = "";
       cards.forEach((c) => {
         const item = document.createElement("div");
-        item.className = "flex items-center justify-between p-2.5 rounded-xl bg-black border-2 border-zinc-800 hover:border-white cursor-pointer";
+        item.className = "flex items-center justify-between p-2.5 rounded-xl bg-black border-2 border-white/60 hover:border-white cursor-pointer";
         item.onclick = () => {
           switchAdminTab("scan");
           loadCardForAdmin(c.id);
@@ -800,9 +743,9 @@
         item.innerHTML = `
           <div>
             <span class="font-mono text-xs font-black text-white">${c.id}</span>
-            <span class="text-[10px] font-bold text-zinc-400 block">${c.googleBonusGranted ? "⭐ Google-Bonus aktiv" : "Standard"}</span>
+            <span class="text-[10px] text-zinc-300 block font-semibold">${c.googleBonusGranted ? "⭐ Google-Bonus aktiv" : "Standard"}</span>
           </div>
-          <span class="px-2.5 py-1 rounded-lg bg-red-600 text-white text-xs font-black">${c.stamps} / 5</span>
+          <span class="px-2.5 py-1 rounded-lg bg-red-600 border border-white text-white text-xs font-black">${c.stamps} / 5</span>
         `;
         list.appendChild(item);
       });
@@ -812,7 +755,6 @@
       renderCustomerCard(myCardData);
       generateQrCodes();
       renderLocalCustomersList();
-      requestAnimationFrame(() => window.syncFlipContainerHeight());
 
       try {
         const cardRef = doc(db, "cards", myCardId);
@@ -835,12 +777,9 @@
             if (s.pin && s.pin.length >= 6) {
               studioPin = s.pin;
             }
-            latestStudioNews = {
-              newsTag: s.newsTag || "Studio-Info",
-              newsText: s.newsText || "",
-              newsDate: s.newsDate || ""
-            };
-            applyNewsVisibility();
+            latestStudioNews = s;
+            updateNewsBannerVisibility();
+            setTimeout(syncFlipContainerHeight, 50);
           }
         });
 
@@ -853,7 +792,7 @@
             const c = d.data();
             localCardsCache[c.id] = c;
             const item = document.createElement("div");
-            item.className = "flex items-center justify-between p-2.5 rounded-xl bg-black border-2 border-zinc-800 hover:border-white cursor-pointer";
+            item.className = "flex items-center justify-between p-2.5 rounded-xl bg-black border-2 border-white/60 hover:border-white cursor-pointer";
             item.onclick = () => {
               switchAdminTab("scan");
               loadCardForAdmin(c.id);
@@ -861,9 +800,9 @@
             item.innerHTML = `
               <div>
                 <span class="font-mono text-xs font-black text-white">${c.id}</span>
-                <span class="text-[10px] font-bold text-zinc-400 block">${c.googleBonusGranted ? "⭐ Google-Bonus aktiv" : "Standard"}</span>
+                <span class="text-[10px] text-zinc-300 block font-semibold">${c.googleBonusGranted ? "⭐ Google-Bonus aktiv" : "Standard"}</span>
               </div>
-              <span class="px-2.5 py-1 rounded-lg bg-red-600 text-white text-xs font-black">${c.stamps} / 5</span>
+              <span class="px-2.5 py-1 rounded-lg bg-red-600 border border-white text-white text-xs font-black">${c.stamps} / 5</span>
             `;
             list.appendChild(item);
           });
@@ -874,8 +813,17 @@
       }
     }
 
+    window.flipCard = () => {
+      const flipInner = document.getElementById("cardFlipInner");
+      isCardFlipped = !isCardFlipped;
+      flipInner.classList.toggle("is-flipped", isCardFlipped);
+      syncFlipContainerHeight();
+    };
+
     window.markGoogleClicked = async () => {
-      if (myCardData.googleBonusGranted === true) return;
+      if (myCardData.googleBonusGranted) {
+        return showToast("Du hast den Google-Bonus bereits erhalten!");
+      }
       myCardData.googleClicked = true;
       myCardData.updatedAt = Date.now();
       renderCustomerCard(myCardData);
@@ -884,6 +832,7 @@
           await updateDoc(doc(db, "cards", myCardId), { googleClicked: true, updatedAt: Date.now() });
         } catch (e) {}
       }
+      showToast("Google-Bewertung markiert! Bitte im Studio bestätigen lassen.");
     };
 
     window.openPinModal = () => {
@@ -917,7 +866,7 @@
       }
       document.getElementById("adminView").classList.add("hidden");
       document.getElementById("customerView").classList.remove("hidden");
-      requestAnimationFrame(() => window.syncFlipContainerHeight());
+      setTimeout(syncFlipContainerHeight, 50);
     };
 
     window.switchAdminTab = (tab) => {
@@ -926,7 +875,7 @@
         const btn = document.getElementById(`tab-${t}`);
         btn.className = t === tab
           ? "py-2 rounded-xl bg-red-600 text-white transition"
-          : "py-2 rounded-xl text-zinc-400 hover:text-white transition";
+          : "py-2 rounded-xl text-zinc-300 hover:text-white transition";
       });
     };
 
@@ -945,7 +894,10 @@
         { facingMode: "environment" },
         { fps: 10, qrbox: { width: 220, height: 220 } },
         (decodedText) => {
-          const cleanId = decodedText.trim().toUpperCase();
+          let cleanId = decodedText.trim().toUpperCase();
+          if (cleanId.includes("#")) {
+            cleanId = cleanId.split("#")[1];
+          }
           if (cleanId.startsWith("DTP-")) {
             loadCardForAdmin(cleanId);
             showToast(`Karte ${cleanId} erkannt!`);
@@ -997,16 +949,14 @@
       document.getElementById("adminCardStampsBadge").textContent = `${selectedAdminCardData.stamps} / 5 Stempel`;
 
       const gBtn = document.getElementById("adminGoogleBonusBtn");
-      if (selectedAdminCardData.googleBonusGranted === true) {
-        gBtn.textContent = "🔒 Google-Bonus bereits vergeben (einmalig pro Karte)";
+      if (selectedAdminCardData.googleBonusGranted) {
+        gBtn.textContent = "✓ Google-Bonus bereits vergeben (einmalig)";
         gBtn.disabled = true;
-        gBtn.setAttribute("aria-disabled", "true");
-        gBtn.className = "w-full py-2.5 px-3 rounded-xl bg-zinc-800 border-2 border-zinc-700 text-xs font-extrabold text-zinc-500 opacity-60 cursor-not-allowed pointer-events-none select-none";
+        gBtn.classList.add("opacity-50");
       } else {
         gBtn.textContent = "⭐ Google-Bewertung bestätigen (+1 Bonus-Stempel)";
         gBtn.disabled = false;
-        gBtn.removeAttribute("aria-disabled");
-        gBtn.className = "w-full py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 border-2 border-white text-xs font-black text-black transition";
+        gBtn.classList.remove("opacity-50");
       }
 
       document.getElementById("adminRedeemBox").classList.toggle("hidden", selectedAdminCardData.stamps < 5);
@@ -1031,27 +981,7 @@
     };
 
     window.adminGrantGoogleBonus = async () => {
-      if (!selectedAdminCardData) return;
-      if (selectedAdminCardData.googleBonusGranted === true) {
-        showToast("Google-Bonus wurde für diese Karte bereits einmalig vergeben.");
-        updateAdminCardUI();
-        return;
-      }
-
-      if (isCloudConnected) {
-        try {
-          const latestSnap = await getDoc(doc(db, "cards", selectedAdminCardData.id));
-          if (latestSnap.exists() && latestSnap.data().googleBonusGranted === true) {
-            selectedAdminCardData = latestSnap.data();
-            localCardsCache[selectedAdminCardData.id] = selectedAdminCardData;
-            updateAdminCardUI();
-            if (selectedAdminCardData.id === myCardId) renderCustomerCard(selectedAdminCardData);
-            showToast("Google-Bonus wurde bereits einmalig vergeben.");
-            return;
-          }
-        } catch (e) {}
-      }
-
+      if (!selectedAdminCardData || selectedAdminCardData.googleBonusGranted) return;
       selectedAdminCardData.googleBonusGranted = true;
       selectedAdminCardData.stamps = Math.min(5, selectedAdminCardData.stamps + 1);
       selectedAdminCardData.updatedAt = Date.now();
@@ -1061,7 +991,7 @@
       if (selectedAdminCardData.id === myCardId) renderCustomerCard(selectedAdminCardData);
       if (isCloudConnected) {
         try {
-          await setDoc(doc(db, "cards", selectedAdminCardData.id), selectedAdminCardData, { merge: true });
+          await setDoc(doc(db, "cards", selectedAdminCardData.id), selectedAdminCardData);
         } catch (e) {}
       } else {
         renderLocalCustomersList();
@@ -1071,9 +1001,7 @@
 
     window.adminRedeemReward = async (rewardName) => {
       if (!selectedAdminCardData || selectedAdminCardData.stamps < 5) return;
-      const preserveGoogleBonus = Boolean(selectedAdminCardData.googleBonusGranted);
       selectedAdminCardData.stamps = 0;
-      selectedAdminCardData.googleBonusGranted = preserveGoogleBonus;
       selectedAdminCardData.redeemedCount = (selectedAdminCardData.redeemedCount || 0) + 1;
       selectedAdminCardData.updatedAt = Date.now();
       localCardsCache[selectedAdminCardData.id] = selectedAdminCardData;
@@ -1082,7 +1010,7 @@
       if (selectedAdminCardData.id === myCardId) renderCustomerCard(selectedAdminCardData);
       if (isCloudConnected) {
         try {
-          await setDoc(doc(db, "cards", selectedAdminCardData.id), selectedAdminCardData, { merge: true });
+          await setDoc(doc(db, "cards", selectedAdminCardData.id), selectedAdminCardData);
         } catch (e) {}
       } else {
         renderLocalCustomersList();
@@ -1097,7 +1025,7 @@
       const today = new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" });
 
       latestStudioNews = { newsTag: tag, newsText: text, newsDate: today };
-      applyNewsVisibility();
+      updateNewsBannerVisibility();
 
       if (isCloudConnected) {
         try {
@@ -1109,8 +1037,8 @@
 
     window.clearNews = async () => {
       document.getElementById("newsTextInput").value = "";
-      latestStudioNews = { newsTag: "Studio-Info", newsText: "", newsDate: "" };
-      applyNewsVisibility();
+      latestStudioNews = { newsText: "" };
+      updateNewsBannerVisibility();
       if (isCloudConnected) {
         try {
           await setDoc(doc(db, "settings", "studio"), { newsText: "", pin: studioPin }, { merge: true });
@@ -1138,6 +1066,15 @@
     window.openImpressumModal = () => document.getElementById("impressumModal").classList.remove("hidden");
     window.closeImpressumModal = () => document.getElementById("impressumModal").classList.add("hidden");
 
+    const frontEl = document.getElementById("cardFront");
+    const backEl = document.getElementById("cardBack");
+    if (window.ResizeObserver && frontEl && backEl) {
+      const ro = new ResizeObserver(syncFlipContainerHeight);
+      ro.observe(frontEl);
+      ro.observe(backEl);
+    }
+
+    window.addEventListener("resize", syncFlipContainerHeight);
     initCloudSync();
   </script>
 </body>
