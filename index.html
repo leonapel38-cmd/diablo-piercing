@@ -28,7 +28,7 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* High-Contrast Streetwear Karte mit weißem Rahmen & rotem Akzentboden */
+    /* High-Contrast Streetwear Karte mit weißem Rahmen & signalrotem Akzentboden */
     .pass-card {
       background: #0b0b0d;
       border-top: 2px solid #ffffff;
@@ -292,9 +292,9 @@
       KARTE WENDEN (QR-CODE / TEAM) ↺
     </button>
 
-    <!-- Aktionsbuttons: Google Bewertung (einmalig automatisch) & Als App speichern -->
+    <!-- Aktionsbuttons: Google Bewertung (öffnet nur Google-Bewertung, Stempel erfolgt manuell über Studio-Kontrolle) & Als App speichern -->
     <div class="flex flex-col gap-2.5">
-      <a id="googleReviewBtn" href="https://www.google.com/search?q=Diablo+Tattoo+und+Piercing+Weimar+Bewertungen" target="_blank" rel="noopener" onclick="claimAutoGoogleBonus(event)" class="flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-2xl bg-red-600 hover:bg-red-500 border-2 border-red-500 text-xs font-black uppercase tracking-wider text-white shadow-xl transition active:scale-95">
+      <a id="googleReviewBtn" href="https://www.google.com/search?q=Diablo+Tattoo+und+Piercing+Weimar+Bewertungen" target="_blank" rel="noopener" onclick="handleGoogleReviewClick(event)" class="flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-2xl bg-red-600 hover:bg-red-500 border-2 border-red-500 text-xs font-black uppercase tracking-wider text-white shadow-xl transition active:scale-95">
         <span id="googleBtnIcon">⭐</span>
         <span id="googleBtnText">GOOGLE BEWERTEN (+1 EXTRA-STEMPEL)</span>
       </a>
@@ -370,6 +370,7 @@
           <div>
             <span class="text-[10px] uppercase tracking-wider text-zinc-300 font-bold">Aktive Kundenkarte</span>
             <h3 id="adminCardTitle" class="text-base font-black text-white font-mono">DTP-0000</h3>
+            <span id="adminGoogleClickedHint" class="text-[10px] text-zinc-400 block mt-0.5"></span>
           </div>
           <span id="adminCardStampsBadge" class="px-3 py-1 rounded-full bg-red-600 border border-white text-white text-xs font-black">0 / 5 Stempel</span>
         </div>
@@ -773,32 +774,48 @@
       const ctx = canvas.getContext("2d");
       ctx.scale(dpr, dpr);
 
+      // Ruckartige Explosion aus der Mitte der Treuekarte (bzw. Bildschirmmitte)
+      const cardEl = document.getElementById("cardFlipInner");
+      let originX = width * 0.5;
+      let originY = height * 0.42;
+      if (cardEl) {
+        const rect = cardEl.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          originX = rect.left + rect.width * 0.5;
+          originY = rect.top + rect.height * 0.45;
+        }
+      }
+
       const confettiPalette = ["#dc2626", "#ffffff", "#fbbf24", "#ef4444", "#f4f4f5"];
       const piercingTypes = ["labret", "needle", "bcr", "horseshoe", "skull"];
       const particles = [];
-      const totalCount = 78;
+      const totalCount = 92;
 
       for (let i = 0; i < totalCount; i++) {
         const isPiercing = i % 3 === 0;
+        const angle = (Math.PI * 2 * i) / totalCount + (Math.random() - 0.5) * 0.35;
+        const speed = isPiercing ? (11 + Math.random() * 14) : (13 + Math.random() * 18);
+
         particles.push({
-          x: Math.random() * width,
-          y: -30 - Math.random() * (height * 0.65),
-          vx: (Math.random() - 0.5) * 2.4,
-          vy: 2.6 + Math.random() * 3.4,
+          x: originX + (Math.random() - 0.5) * 16,
+          y: originY + (Math.random() - 0.5) * 16,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 3.5,
+          drag: 0.89 + Math.random() * 0.04,
+          gravity: 0.28,
           rotation: Math.random() * Math.PI * 2,
-          vRot: (Math.random() - 0.5) * 0.09,
-          swayPhase: Math.random() * Math.PI * 2,
-          swaySpeed: 0.03 + Math.random() * 0.03,
+          vRot: (Math.random() - 0.5) * 0.24,
           isPiercing,
           kind: piercingTypes[i % piercingTypes.length],
           color: confettiPalette[i % confettiPalette.length],
-          size: isPiercing ? (26 + Math.random() * 10) : (7 + Math.random() * 6),
-          isCircle: i % 4 === 0
+          size: isPiercing ? (28 + Math.random() * 11) : (8 + Math.random() * 6),
+          isCircle: i % 4 === 0,
+          popDelay: Math.random() * 60
         });
       }
 
       const startTime = performance.now();
-      const durationMs = 4600;
+      const durationMs = 2400;
 
       function animateFrame(now) {
         const elapsed = now - startTime;
@@ -806,20 +823,34 @@
 
         ctx.clearRect(0, 0, width, height);
 
-        const globalAlpha = progress > 0.78 ? Math.max(0, 1 - (progress - 0.78) / 0.22) : 1;
+        const globalAlpha = progress > 0.72 ? Math.max(0, 1 - (progress - 0.72) / 0.28) : 1;
         ctx.save();
         ctx.globalAlpha = globalAlpha;
 
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
-          p.swayPhase += p.swaySpeed;
-          p.x += p.vx + Math.sin(p.swayPhase) * 1.1;
+          const localElapsed = Math.max(0, elapsed - p.popDelay);
+
+          // Ruckartiger Pop-In mit kurzem Overshoot (0 -> 1.28 -> 1.0 in 140ms)
+          let popScale = 1;
+          if (localElapsed < 90) {
+            popScale = (localElapsed / 90) * 1.28;
+          } else if (localElapsed < 160) {
+            popScale = 1.28 - ((localElapsed - 90) / 70) * 0.28;
+          }
+
+          // Explosive Anfangsgeschwindigkeit mit starkem Luftwiderstand (snappy burst)
+          p.vx *= p.drag;
+          p.vy = p.vy * p.drag + p.gravity;
+          p.x += p.vx;
           p.y += p.vy;
           p.rotation += p.vRot;
+          p.vRot *= 0.95;
 
           ctx.save();
           ctx.translate(p.x, p.y);
           ctx.rotate(p.rotation);
+          ctx.scale(popScale, popScale);
 
           if (p.isPiercing) {
             if (p.kind === "labret") {
@@ -991,7 +1022,7 @@
         rewardBadge.className = "text-[11px] font-black uppercase text-red-600";
       }
 
-      // Google-Bewertung Button & Status-Anzeige aktualisieren (dauerhaft einmalig)
+      // Google-Bewertung Button & Status-Anzeige (Stempel erfolgt ausschließlich über Studio-Kontrolle, danach dauerhaft einmalig gesperrt)
       const googleStatus = document.getElementById("googleBonusStatus");
       const googleBtn = document.getElementById("googleReviewBtn");
       const googleBtnIcon = document.getElementById("googleBtnIcon");
@@ -1003,6 +1034,12 @@
         googleBtn.setAttribute("aria-disabled", "true");
         googleBtnIcon.textContent = "✓";
         googleBtnText.textContent = "GOOGLE-BONUS BEREITS ERHALTEN";
+      } else if (data.googleClicked) {
+        googleStatus.innerHTML = `<span class="text-amber-400 font-bold">⭐ Bewertung geöffnet – bitte im Studio bestätigen lassen</span>`;
+        googleBtn.className = "flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-2xl bg-red-600 hover:bg-red-500 border-2 border-red-500 text-xs font-black uppercase tracking-wider text-white shadow-xl transition active:scale-95";
+        googleBtn.removeAttribute("aria-disabled");
+        googleBtnIcon.textContent = "⭐";
+        googleBtnText.textContent = "GOOGLE BEWERTEN (+1 EXTRA-STEMPEL)";
       } else {
         googleStatus.textContent = "⭐ Google-Bewertung: +1 Extra-Stempel möglich";
         googleBtn.className = "flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-2xl bg-red-600 hover:bg-red-500 border-2 border-red-500 text-xs font-black uppercase tracking-wider text-white shadow-xl transition active:scale-95";
@@ -1075,10 +1112,13 @@
           switchAdminTab("scan");
           loadCardForAdmin(c.id);
         };
+        const statusLabel = c.googleBonusGranted
+          ? "⭐ Google-Bonus erhalten"
+          : (c.googleClicked ? "⏳ Google angeklickt (offen)" : "Standard");
         item.innerHTML = `
           <div>
             <span class="font-mono text-xs font-black text-white">${c.id}</span>
-            <span class="text-[10px] text-zinc-300 block font-semibold">${c.googleBonusGranted ? "⭐ Google-Bonus aktiv" : "Standard"}</span>
+            <span class="text-[10px] text-zinc-300 block font-semibold">${statusLabel}</span>
           </div>
           <span class="px-2.5 py-1 rounded-lg bg-red-600 border border-white text-white text-xs font-black">${c.stamps} / 5</span>
         `;
@@ -1131,10 +1171,13 @@
               switchAdminTab("scan");
               loadCardForAdmin(c.id);
             };
+            const statusLabel = c.googleBonusGranted
+              ? "⭐ Google-Bonus erhalten"
+              : (c.googleClicked ? "⏳ Google angeklickt (offen)" : "Standard");
             item.innerHTML = `
               <div>
                 <span class="font-mono text-xs font-black text-white">${c.id}</span>
-                <span class="text-[10px] text-zinc-300 block font-semibold">${c.googleBonusGranted ? "⭐ Google-Bonus aktiv" : "Standard"}</span>
+                <span class="text-[10px] text-zinc-300 block font-semibold">${statusLabel}</span>
               </div>
               <span class="px-2.5 py-1 rounded-lg bg-red-600 border border-white text-white text-xs font-black">${c.stamps} / 5</span>
             `;
@@ -1147,8 +1190,7 @@
       }
     }
 
-    // SAFARI/IOS FLIP-FIX: Versteckt die inaktive Kartenseite explizit via visibility/opacity,
-    // damit die längere Vorderseite niemals spiegelverkehrt unter der Rückseite hervorsteht.
+    // SAFARI/IOS FLIP-FIX: Versteckt die inaktive Kartenseite explizit via visibility/opacity
     window.flipCard = () => {
       const flipInner = document.getElementById("cardFlipInner");
       const frontFace = document.getElementById("cardFront");
@@ -1180,18 +1222,15 @@
       syncFlipContainerHeight();
     };
 
-    // 4. AUTOMATISCHER EINMALIGER GOOGLE-BONUS BEI KLICK
-    window.claimAutoGoogleBonus = async (event) => {
+    // 4. GOOGLE-BEWERTUNG: Öffnet nur die Google-Bewertung, ohne automatisch einen Stempel hinzuzufügen!
+    window.handleGoogleReviewClick = async (event) => {
       if (myCardData.googleBonusGranted) {
         if (event) event.preventDefault();
-        return showToast("Google-Bonus wurde bereits eingelöst (einmalig)!");
+        return showToast("Google-Bonus wurde bereits vergeben (einmalig)!");
       }
 
-      const nextStamps = Math.min(5, (myCardData.stamps || 0) + 1);
       const updatedCard = {
         ...myCardData,
-        stamps: nextStamps,
-        googleBonusGranted: true,
         googleClicked: true,
         updatedAt: Date.now()
       };
@@ -1205,17 +1244,13 @@
 
       if (isCloudConnected) {
         try {
-          await setDoc(doc(db, "cards", myCardId), updatedCard, { merge: true });
-        } catch (e) {
-          console.warn("Fehler beim Speichern des Google-Bonus:", e);
-        }
+          await setDoc(doc(db, "cards", myCardId), { googleClicked: true, updatedAt: Date.now() }, { merge: true });
+        } catch (e) {}
       } else {
         renderLocalCustomersList();
       }
 
-      showToast(nextStamps >= 5
-        ? "🎉 +1 Google-Stempel! Alle 5 Stempel voll – Prämie bereit!"
-        : "⭐ Danke! +1 Extra-Stempel wurde sofort gutgeschrieben!");
+      showToast("Google-Bewertung geöffnet! Bitte im Studio kurz vorzeigen.");
     };
 
     window.openPinModal = () => {
@@ -1342,15 +1377,27 @@
       document.getElementById("adminCardTitle").textContent = selectedAdminCardData.id;
       document.getElementById("adminCardStampsBadge").textContent = `${selectedAdminCardData.stamps} / 5 Stempel`;
 
+      const hintEl = document.getElementById("adminGoogleClickedHint");
+      if (selectedAdminCardData.googleBonusGranted) {
+        hintEl.textContent = "✓ Google-Bonus bereits eingelöst";
+        hintEl.className = "text-[10px] text-emerald-400 font-bold block mt-0.5";
+      } else if (selectedAdminCardData.googleClicked) {
+        hintEl.textContent = "⭐ Kunde hat Google-Link geöffnet (bereit zur Prüfung)";
+        hintEl.className = "text-[10px] text-amber-400 font-bold block mt-0.5";
+      } else {
+        hintEl.textContent = "Google-Bonus noch verfügbar";
+        hintEl.className = "text-[10px] text-zinc-400 block mt-0.5";
+      }
+
       const gBtn = document.getElementById("adminGoogleBonusBtn");
       if (selectedAdminCardData.googleBonusGranted) {
         gBtn.textContent = "✓ Google-Bonus bereits vergeben (einmalig)";
         gBtn.disabled = true;
-        gBtn.classList.add("opacity-50");
+        gBtn.classList.add("opacity-50", "cursor-not-allowed");
       } else {
         gBtn.textContent = "⭐ Google-Bewertung bestätigen (+1 Bonus-Stempel)";
         gBtn.disabled = false;
-        gBtn.classList.remove("opacity-50");
+        gBtn.classList.remove("opacity-50", "cursor-not-allowed");
       }
 
       document.getElementById("adminRedeemBox").classList.toggle("hidden", selectedAdminCardData.stamps < 5);
@@ -1380,6 +1427,7 @@
       showToast(delta > 0 ? "+1 Piercing-Stempel vergeben!" : "Stempel korrigiert");
     };
 
+    // Einmalige Google-Bonus-Freigabe durch die Studio-Kontrolle
     window.adminGrantGoogleBonus = async () => {
       if (!selectedAdminCardData || selectedAdminCardData.googleBonusGranted) return;
       const prevStamps = selectedAdminCardData.stamps;
